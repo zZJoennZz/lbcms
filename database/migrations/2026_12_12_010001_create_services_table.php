@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('services', function (Blueprint $table) {
             $table->id();
             $table->foreignId('service_category_id')->nullable()->constrained()->nullOnDelete();
+            $table->enum('type', ['service', 'product'])->default('service');
             $table->string('name');
             $table->string('slug')->unique();
             $table->text('description');
