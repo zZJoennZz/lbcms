@@ -151,7 +151,7 @@ export function ClientsPage() {
             <PageHeader
                 title={<>Client <span className="highlight">Management</span></>}
                 description="Manage client profiles and track every opportunity."
-                action={<Link to="/clients/new"><PrimaryButton>+ Add Client</PrimaryButton></Link>}
+                action={<Link to="/clients/new" className="rounded-full bg-lime-500 px-5 py-2.5 text-sm font-bold text-white shadow-lime transition hover:bg-lime-600">+ Add Client</Link>}
             />
 
             <section className="lbcms-card">
@@ -384,7 +384,7 @@ export function ClientDetailPage() {
                 action={
                     <div className="flex gap-3">
                         <Link to="/clients" className="self-center font-bold text-ink-soft hover:text-lime-700">Back</Link>
-                        <Link to={`/clients/${client.id}/edit`}><PrimaryButton>Edit client</PrimaryButton></Link>
+                        <Link to={`/clients/${client.id}/edit`} className="rounded-full bg-lime-500 px-5 py-2.5 text-sm font-bold text-white shadow-lime transition hover:bg-lime-600">Edit client</Link>
                     </div>
                 }
             />
