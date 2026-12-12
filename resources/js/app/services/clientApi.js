@@ -1,6 +1,13 @@
 import axios from "axios";
 
 const clientEndpoint = "/api/clients";
+const profileAnalysisEndpoint = `${clientEndpoint}/analyze-profile`;
+
+export async function analyzeClientProfile(notes) {
+    const { data } = await axios.post(profileAnalysisEndpoint, { notes });
+
+    return data.data;
+}
 
 export async function getClients(params = {}) {
     const { data } = await axios.get(clientEndpoint, { params });
