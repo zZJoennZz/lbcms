@@ -19,7 +19,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
-            ClientSeeder::class,\n            ServiceCatalogSeeder::class,
+            ClientSeeder::class,
+            ServiceCatalogSeeder::class,
         ]);
     }
 }
