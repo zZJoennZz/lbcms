@@ -21,7 +21,7 @@ class IndustrySeeder extends Seeder
             ['name' => 'Real Estate', 'slug' => 'real-estate', 'code' => 'REAL_ESTATE', 'description' => 'Real estate sales, leasing, and property management.', 'icon' => 'fas fa-building', 'color' => 'cyan'],
             ['name' => 'Retail', 'slug' => 'retail', 'code' => 'RETAIL', 'description' => 'Retail, wholesale, and e-commerce.', 'icon' => 'fas fa-store', 'color' => 'pink'],
             ['name' => 'Technology', 'slug' => 'technology', 'code' => 'TECHNOLOGY', 'description' => 'Software, IT, and technology services.', 'icon' => 'fas fa-laptop-code', 'color' => 'indigo'],
-            ['name' => 'Transportation & Logistics', 'slug' => 'transportation-logistics', 'code' => 'TRANSPORTATION_LOGISTICS', 'description' => 'Transportation, freight, and logistics.', 'icon' => 'fas fa-truck', 'color' => 'yellow'],
+            ['name' => 'Transportation & Logistics', 'slug' => 'transportation-logistics', 'code' => 'TRANSPORT_LOG', 'description' => 'Transportation, freight, and logistics.', 'icon' => 'fas fa-truck', 'color' => 'yellow'],
         ];
 
         foreach ($industries as $index => $industry) {
