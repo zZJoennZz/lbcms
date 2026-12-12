@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -10,11 +11,20 @@ return new class extends Migration
     {
         Schema::create('clients', function (Blueprint $table) {
             $table->id();
+
             $table->string('client_name');
             $table->string('company_name')->nullable();
-            $table->foreignId('industry_id')->nullable()->constrained()->nullOnDelete();
-            $table->text('profile_notes')->nullable();
-            $table->string('pipeline_stage')->default('Prospect');
+
+            $table->foreignId('industry_id')
+                ->nullable()
+                ->constrained()
+                ->nullOnDelete();
+
+            $table->longText('profile_notes')->nullable();
+
+            $table->string('pipeline_stage')
+                ->default('Prospect');
+
             $table->timestamps();
             $table->softDeletes();
 
