@@ -1,59 +1,92 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LBCMS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+LBCMS is an AI-assisted CRM and advisor workspace built with Laravel, React, and PostgreSQL. It helps advisors manage client relationships, enrich client profiles, and identify relevant products and services from a structured catalog.
 
-## About Laravel
+## Core features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Client management with searchable, paginated records and pipeline stages.
+- AI-assisted client profile analysis using OpenRouter.
+- Human-reviewed client profile insights, saved separately from original notes.
+- Service and product catalog with categories, semantic keywords, and trigger conditions.
+- AI-generated service recommendations with relevance scores and explanations grounded in client information and catalog entries.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Technology
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Backend: Laravel 12, PHP 8.2+
+- Frontend: React 19, Vite, React Query
+- Database: PostgreSQL (SQLite can be used for local testing)
+- AI provider: OpenRouter
+- Vector search: planned PGVector integration; current recommendation generation uses the structured catalog and an LLM ranking step.
 
-## Learning Laravel
+## Setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+1. Install dependencies:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```bash
+   composer install
+   npm install
+   ```
 
-## Laravel Sponsors
+2. Create the environment file and application key:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-### Premium Partners
+3. Configure your database in `.env`, then configure OpenRouter:
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+   ```dotenv
+   OPENROUTER_API_KEY=your-api-key
+   OPENROUTER_MODEL=openai/gpt-4o-mini
+   OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+   ```
 
-## Contributing
+4. Run migrations and seed the sample catalog:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   ```bash
+   php artisan migrate --seed
+   ```
 
-## Code of Conduct
+5. Start the application:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```bash
+   composer run dev
+   ```
 
-## Security Vulnerabilities
+## Service catalog data model
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- `ServiceCategory`: catalog grouping with a name, slug, description, and active flag.
+- `Service`: unified catalog entry for either a `service` or `product`, with category, description, semantic keywords, trigger conditions, and active flag.
+- `ServiceRecommendation`: client-specific generated suggestion with generation ID, relevance score, explanation, matched triggers, and review status.
 
-## License
+The initial catalog seeder includes illustrative entries for Fleet Insurance, Working Capital Loan, and Fuel Hedging. Replace or extend these entries with the organization's actual offerings and approved eligibility rules before using recommendations operationally.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Service recommendation API
+
+- `GET /api/services`: list active catalog services.
+- `GET /api/clients/{client}/service-recommendations`: list saved recommendations for a client.
+- `POST /api/clients/{client}/service-recommendations/generate`: generate and persist up to three recommendations for a client.
+
+The generator uses the client's original notes and approved profile insights when available. It only accepts service IDs from the active catalog, checks returned trigger conditions against the catalog, and does not create new catalog entries. Relevance scores are model-generated ranking signals, not measured probabilities or guarantees of eligibility.
+
+## Existing client profile API
+
+- `GET|POST /api/clients`
+- `GET|PUT|DELETE /api/clients/{client}`
+- `POST /api/clients/analyze-profile`
+- `PUT /api/clients/{client}/profile-insight`
+
+## Verification
+
+Run the test suite and frontend production build:
+
+```bash
+php artisan test --compact
+vendor/bin/pint --dirty
+npm run build
+```
+
+## Project status
+
+The service catalog and recommendation API are under active development. PGVector embeddings and true vector similarity search are not yet enabled in this branch.
