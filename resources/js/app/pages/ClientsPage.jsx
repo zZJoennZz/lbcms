@@ -333,7 +333,7 @@ export function ClientFormPage() {
         },
         onSuccess: ({ client }) => {
             queryClient.invalidateQueries({ queryKey: ["clients"] });
-            queryClient.setQueryData(["client", String(client.id)], client);
+            queryClient.removeQueries({ queryKey: ["client", String(client.id)] });
             navigate(`/clients/${client.id}`);
         },
         onError: (error) => {
