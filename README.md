@@ -57,7 +57,7 @@ LBCMS is an AI-assisted CRM and advisor workspace built with Laravel, React, and
 ## Service catalog data model
 
 - `ServiceCategory`: catalog grouping with a name, slug, description, and active flag.
-- `Service`: catalog item with category, description, semantic keywords, trigger conditions, and active flag.
+- `Service`: unified catalog entry for either a `service` or `product`, with category, description, semantic keywords, trigger conditions, and active flag.
 - `ServiceRecommendation`: client-specific generated suggestion with generation ID, relevance score, explanation, matched triggers, and review status.
 
 The initial catalog seeder includes illustrative entries for Fleet Insurance, Working Capital Loan, and Fuel Hedging. Replace or extend these entries with the organization's actual offerings and approved eligibility rules before using recommendations operationally.
