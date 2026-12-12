@@ -1,0 +1,391 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+    createClient,
+    deleteClient,
+    getClient,
+    getClients,
+    updateClient,
+} from "../services/clientApi";
+
+const PIPELINE_STAGES = [
+    "Prospect",
+    "Qualification",
+    "Needs Analysis",
+    "Proposal Sent",
+    "Negotiation",
+    "Closed-Won",
+    "Closed-Lost",
+];
+
+const EMPTY_CLIENT = {
+    client_name: "",
+    company_name: "",
+    industry_id: "",
+    profile_notes: "",
+    pipeline_stage: "Prospect",
+};
+
+function getErrorMessage(error) {
+    const errors = error.response?.data?.errors;
+
+    if (errors) {
+        return Object.values(errors).flat().join(" ");
+    }
+
+    return error.response?.data?.message || "Something went wrong. Please try again.";
+}
+
+function PageHeader({ title, description, action }) {
+    return (
+        <header className="lbcms-topbar">
+            <div>
+                <h1 className="lbcms-page-title">{title}</h1>
+                <p className="lbcms-page-sub">{description}</p>
+            </div>
+            {action}
+        </header>
+    );
+}
+
+function PrimaryButton({ children, ...props }) {
+    return (
+        <button
+            {...props}
+            className="rounded-full bg-lime-500 px-5 py-2.5 text-sm font-bold text-white shadow-lime transition hover:bg-lime-600 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+            {children}
+        </button>
+    );
+}
+
+function TextField({ label, ...props }) {
+    return (
+        <label className="block space-y-1.5">
+            <span className="text-xs font-bold text-ink-soft">{label}</span>
+            <input
+                {...props}
+                className="w-full rounded-xl border border-surface-300 bg-white px-3.5 py-3 text-sm text-ink outline-none transition focus:border-lime-500 focus:ring-4 focus:ring-lime-500/15"
+            />
+        </label>
+    );
+}
+
+function SelectField({ label, children, ...props }) {
+    return (
+        <label className="block space-y-1.5">
+            <span className="text-xs font-bold text-ink-soft">{label}</span>
+            <select
+                {...props}
+                className="w-full rounded-xl border border-surface-300 bg-white px-3.5 py-3 text-sm text-ink outline-none focus:border-lime-500 focus:ring-4 focus:ring-lime-500/15"
+            >
+                {children}
+            </select>
+        </label>
+    );
+}
+
+function ErrorMessage({ children }) {
+    return (
+        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            {children}
+        </div>
+    );
+}
+
+export function ClientsPage() {
+    const [search, setSearch] = useState("");
+    const [stage, setStage] = useState("");
+    const [page, setPage] = useState(1);
+    const queryClient = useQueryClient();
+
+    const clientsQuery = useQuery({
+        queryKey: ["clients", { search, stage, page }],
+        queryFn: () => getClients({
+            search: search || undefined,
+            pipeline_stage: stage || undefined,
+            page,
+        }),
+        placeholderData: (previousData) => previousData,
+    });
+
+    const removeMutation = useMutation({
+        mutationFn: deleteClient,
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ["clients"] }),
+    });
+
+    const clients = clientsQuery.data?.data ?? [];
+    const meta = clientsQuery.data?.meta;
+    const links = clientsQuery.data?.links;
+
+    return (
+        <div className="lbcms-main min-h-screen">
+            <PageHeader
+                title={<>Client <span className="highlight">Management</span></>}
+                description="Manage client profiles and track every opportunity."
+                action={<Link to="/clients/new"><PrimaryButton>+ Add Client</PrimaryButton></Link>}
+            />
+
+            <section className="lbcms-card">
+                <div className="mb-5 flex flex-wrap items-center gap-3">
+                    <div className="lbcms-search min-w-[220px] flex-1">
+                        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(event) => {
+                                setSearch(event.target.value);
+                                setPage(1);
+                            }}
+                            placeholder="Search clients or companies..."
+                            aria-label="Search clients or companies"
+                        />
+                    </div>
+                    <select
+                        value={stage}
+                        onChange={(event) => {
+                            setStage(event.target.value);
+                            setPage(1);
+                        }}
+                        className="rounded-full border border-surface-300 bg-white px-4 py-2.5 text-sm font-semibold text-ink-soft"
+                        aria-label="Filter by pipeline stage"
+                    >
+                        <option value="">All pipeline stages</option>
+                        {PIPELINE_STAGES.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </select>
+                </div>
+
+                {clientsQuery.isPending ? (
+                    <p className="py-12 text-center text-ink-soft">Loading clients...</p>
+                ) : clientsQuery.isError ? (
+                    <ErrorMessage>{getErrorMessage(clientsQuery.error)}</ErrorMessage>
+                ) : clients.length === 0 ? (
+                    <div className="py-14 text-center">
+                        <p className="font-bold text-ink">No clients found</p>
+                        <p className="mt-1 text-sm text-ink-soft">Try changing your search or add your first client.</p>
+                        <Link className="mt-4 inline-block text-sm font-bold text-lime-700" to="/clients/new">Create a client</Link>
+                    </div>
+                ) : (
+                    <>
+                        <div className="overflow-x-auto">
+                            <table className="lbcms-table">
+                                <thead>
+                                    <tr>
+                                        <th>Client</th>
+                                        <th>Company</th>
+                                        <th>Pipeline stage</th>
+                                        <th>Created</th>
+                                        <th className="num">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {clients.map((client) => (
+                                        <tr key={client.id}>
+                                            <td>
+                                                <Link to={`/clients/${client.id}`} className="font-bold text-ink hover:text-lime-700">
+                                                    {client.client_name}
+                                                </Link>
+                                            </td>
+                                            <td className="text-ink-soft">{client.company_name || "Not provided"}</td>
+                                            <td><span className="rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">{client.pipeline_stage}</span></td>
+                                            <td className="text-ink-soft">{client.created_at ? new Date(client.created_at).toLocaleDateString() : "—"}</td>
+                                            <td className="num">
+                                                <Link className="font-semibold text-lime-700 hover:underline" to={`/clients/${client.id}/edit`}>Edit</Link>
+                                                <button
+                                                    type="button"
+                                                    className="ml-4 font-semibold text-rose-600 hover:underline disabled:opacity-50"
+                                                    disabled={removeMutation.isPending}
+                                                    onClick={() => {
+                                                        if (window.confirm(`Delete ${client.client_name}?`)) {
+                                                            removeMutation.mutate(client.id);
+                                                        }
+                                                    }}
+                                                >
+                                                    Delete
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        {removeMutation.isError && <div className="mt-4"><ErrorMessage>{getErrorMessage(removeMutation.error)}</ErrorMessage></div>}
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft">
+                            <span>
+                                Showing {meta?.from ?? 0} to {meta?.to ?? clients.length} of {meta?.total ?? clients.length} clients
+                            </span>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    disabled={!links?.prev || clientsQuery.isFetching}
+                                    onClick={() => setPage((current) => Math.max(1, current - 1))}
+                                    className="rounded-full border border-surface-300 px-4 py-2 font-semibold disabled:opacity-40"
+                                >
+                                    Previous
+                                </button>
+                                <span className="px-2 font-semibold">{meta?.current_page ?? page} / {meta?.last_page ?? 1}</span>
+                                <button
+                                    type="button"
+                                    disabled={!links?.next || clientsQuery.isFetching}
+                                    onClick={() => setPage((current) => current + 1)}
+                                    className="rounded-full border border-surface-300 px-4 py-2 font-semibold disabled:opacity-40"
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    </>
+                )}
+            </section>
+        </div>
+    );
+}
+
+export function ClientFormPage() {
+    const { clientId } = useParams();
+    const isEditing = Boolean(clientId);
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+
+    const clientQuery = useQuery({
+        queryKey: ["client", clientId],
+        queryFn: () => getClient(clientId),
+        enabled: isEditing,
+    });
+
+    const [form, setForm] = useState(null);
+    const values = form ?? (clientQuery.data ? {
+        client_name: clientQuery.data.client_name ?? "",
+        company_name: clientQuery.data.company_name ?? "",
+        industry_id: clientQuery.data.industry_id ?? "",
+        profile_notes: clientQuery.data.profile_notes ?? "",
+        pipeline_stage: clientQuery.data.pipeline_stage ?? "Prospect",
+    } : EMPTY_CLIENT);
+
+    const saveMutation = useMutation({
+        mutationFn: (payload) => isEditing ? updateClient(clientId, payload) : createClient(payload),
+        onSuccess: (client) => {
+            queryClient.invalidateQueries({ queryKey: ["clients"] });
+            queryClient.setQueryData(["client", String(client.id)], client);
+            navigate(`/clients/${client.id}`);
+        },
+    });
+
+    if (isEditing && clientQuery.isPending) return <div className="lbcms-main">Loading client...</div>;
+    if (isEditing && clientQuery.isError) return <div className="lbcms-main"><ErrorMessage>{getErrorMessage(clientQuery.error)}</ErrorMessage></div>;
+
+    const updateField = (field) => (event) => setForm((current) => ({
+        ...(current ?? values),
+        [field]: event.target.value,
+    }));
+
+    const submit = (event) => {
+        event.preventDefault();
+        const payload = {
+            ...values,
+            industry_id: values.industry_id === "" ? null : Number(values.industry_id),
+        };
+        saveMutation.mutate(payload);
+    };
+
+    return (
+        <div className="lbcms-main min-h-screen">
+            <PageHeader
+                title={isEditing ? "Edit Client" : "Add Client"}
+                description={isEditing ? "Update the client profile and pipeline stage." : "Create a client profile to start tracking the relationship."}
+                action={<Link to={isEditing ? `/clients/${clientId}` : "/clients"} className="font-bold text-ink-soft hover:text-lime-700">Cancel</Link>}
+            />
+            <form onSubmit={submit} className="lbcms-card max-w-3xl space-y-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <TextField label="Client name *" required maxLength={255} value={values.client_name} onChange={updateField("client_name")} placeholder="Full name" />
+                    <TextField label="Company" maxLength={255} value={values.company_name} onChange={updateField("company_name")} placeholder="Company name" />
+                    <TextField label="Industry ID" type="number" min="1" value={values.industry_id} onChange={updateField("industry_id")} placeholder="Optional industry ID" />
+                    <SelectField label="Pipeline stage" value={values.pipeline_stage} onChange={updateField("pipeline_stage")}>
+                        {PIPELINE_STAGES.map((item) => <option key={item} value={item}>{item}</option>)}
+                    </SelectField>
+                </div>
+                <label className="block space-y-1.5">
+                    <span className="text-xs font-bold text-ink-soft">Profile notes</span>
+                    <textarea
+                        rows={5}
+                        value={values.profile_notes}
+                        onChange={updateField("profile_notes")}
+                        placeholder="Add background, needs, goals, and other client notes..."
+                        className="w-full rounded-xl border border-surface-300 bg-white px-3.5 py-3 text-sm outline-none focus:border-lime-500 focus:ring-4 focus:ring-lime-500/15"
+                    />
+                </label>
+                {saveMutation.isError && <ErrorMessage>{getErrorMessage(saveMutation.error)}</ErrorMessage>}
+                <div className="flex justify-end">
+                    <PrimaryButton type="submit" disabled={saveMutation.isPending}>
+                        {saveMutation.isPending ? "Saving..." : isEditing ? "Save changes" : "Create client"}
+                    </PrimaryButton>
+                </div>
+            </form>
+        </div>
+    );
+}
+
+export function ClientDetailPage() {
+    const { clientId } = useParams();
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+
+    const clientQuery = useQuery({
+        queryKey: ["client", clientId],
+        queryFn: () => getClient(clientId),
+    });
+
+    const removeMutation = useMutation({
+        mutationFn: deleteClient,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["clients"] });
+            navigate("/clients");
+        },
+    });
+
+    if (clientQuery.isPending) return <div className="lbcms-main">Loading client...</div>;
+    if (clientQuery.isError) return <div className="lbcms-main"><ErrorMessage>{getErrorMessage(clientQuery.error)}</ErrorMessage></div>;
+
+    const client = clientQuery.data;
+
+    return (
+        <div className="lbcms-main min-h-screen">
+            <PageHeader
+                title={client.client_name}
+                description={client.company_name || "Client profile"}
+                action={
+                    <div className="flex gap-3">
+                        <Link to="/clients" className="self-center font-bold text-ink-soft hover:text-lime-700">Back</Link>
+                        <Link to={`/clients/${client.id}/edit`}><PrimaryButton>Edit client</PrimaryButton></Link>
+                    </div>
+                }
+            />
+            <section className="lbcms-card max-w-3xl space-y-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <div><p className="text-xs font-bold uppercase text-ink-light">Pipeline stage</p><p className="mt-2 font-bold text-ink">{client.pipeline_stage}</p></div>
+                    <div><p className="text-xs font-bold uppercase text-ink-light">Industry ID</p><p className="mt-2 font-bold text-ink">{client.industry_id ?? "Not assigned"}</p></div>
+                    <div><p className="text-xs font-bold uppercase text-ink-light">Created</p><p className="mt-2 font-semibold text-ink">{client.created_at ? new Date(client.created_at).toLocaleString() : "Not available"}</p></div>
+                    <div><p className="text-xs font-bold uppercase text-ink-light">Last updated</p><p className="mt-2 font-semibold text-ink">{client.updated_at ? new Date(client.updated_at).toLocaleString() : "Not available"}</p></div>
+                </div>
+                <div className="border-t border-surface-200 pt-5">
+                    <p className="text-xs font-bold uppercase text-ink-light">Profile notes</p>
+                    <p className="mt-2 whitespace-pre-wrap leading-relaxed text-ink-soft">{client.profile_notes || "No notes added."}</p>
+                </div>
+                {removeMutation.isError && <ErrorMessage>{getErrorMessage(removeMutation.error)}</ErrorMessage>}
+                <div className="border-t border-surface-200 pt-5">
+                    <button
+                        type="button"
+                        disabled={removeMutation.isPending}
+                        onClick={() => {
+                            if (window.confirm(`Delete ${client.client_name}?`)) removeMutation.mutate(client.id);
+                        }}
+                        className="text-sm font-bold text-rose-600 hover:underline disabled:opacity-50"
+                    >
+                        {removeMutation.isPending ? "Deleting..." : "Delete client"}
+                    </button>
+                </div>
+            </section>
+        </div>
+    );
+}
