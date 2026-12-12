@@ -24,18 +24,21 @@ class ServiceCatalogSeeder extends Seeder
 
             $catalog = match ($name) {
                 'Insurance' => [[
+                    'type' => 'service',
                     'name' => 'Fleet Insurance',
                     'description' => 'Insurance coverage designed for businesses operating vehicle fleets.',
                     'semantic_keywords' => ['fleet', 'vehicles', 'trucks', 'transport', 'risk', 'accidents', 'coverage'],
                     'trigger_conditions' => ['Operates multiple vehicles', 'Needs vehicle or fleet coverage', 'Mentions fleet risk'],
                 ]],
                 'Financial Solutions' => [[
+                    'type' => 'product',
                     'name' => 'Working Capital Loan',
                     'description' => 'Financing intended to support short-term operating cash flow requirements.',
                     'semantic_keywords' => ['cash flow', 'working capital', 'liquidity', 'operating expenses', 'financing'],
                     'trigger_conditions' => ['Mentions cash flow constraints', 'Needs funding for operating expenses'],
                 ]],
                 default => [[
+                    'type' => 'service',
                     'name' => 'Fuel Hedging',
                     'description' => 'A financial arrangement intended to manage exposure to fuel price fluctuations.',
                     'semantic_keywords' => ['fuel', 'diesel', 'fuel costs', 'price volatility', 'transport', 'fleet'],
