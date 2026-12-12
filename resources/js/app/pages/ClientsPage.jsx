@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import {
     createClient,
     deleteClient,
@@ -94,6 +94,33 @@ function ErrorMessage({ children }) {
     );
 }
 
+function AppSidebar() {
+    return (
+        <aside className="lbcms-sidebar">
+            <Link to="/clients" className="lbcms-brand">
+                <span className="lbcms-brand-logo"><i className="fa-solid fa-leaf" aria-hidden="true" /></span>
+                <span>
+                    <span className="lbcms-brand-name">LB<span>CMS</span></span>
+                    <span className="lbcms-brand-sub block">Advisor workspace</span>
+                </span>
+            </Link>
+            <p className="lbcms-nav-label">Workspace</p>
+            <nav className="lbcms-nav">
+                <NavLink to="/clients" end className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
+                    <i className="fa-solid fa-users" aria-hidden="true" /> Clients
+                </NavLink>
+            </nav>
+            <div className="lbcms-sidebar-footer">
+                <div className="lbcms-avatar">AD</div>
+                <div>
+                    <p className="text-xs font-bold text-ink">Advisor</p>
+                    <p className="text-[11px] text-ink-light">Workspace</p>
+                </div>
+            </div>
+        </aside>
+    );
+}
+
 export function ClientsPage() {
     const [search, setSearch] = useState("");
     const [stage, setStage] = useState("");
@@ -120,7 +147,7 @@ export function ClientsPage() {
     const links = clientsQuery.data?.links;
 
     return (
-        <div className="lbcms-main min-h-screen">
+        <><AppSidebar /><div className="lbcms-main min-h-screen">
             <PageHeader
                 title={<>Client <span className="highlight">Management</span></>}
                 description="Manage client profiles and track every opportunity."
@@ -290,7 +317,7 @@ export function ClientFormPage() {
     };
 
     return (
-        <div className="lbcms-main min-h-screen">
+        <><AppSidebar /><div className="lbcms-main min-h-screen">
             <PageHeader
                 title={isEditing ? "Edit Client" : "Add Client"}
                 description={isEditing ? "Update the client profile and pipeline stage." : "Create a client profile to start tracking the relationship."}
@@ -350,7 +377,7 @@ export function ClientDetailPage() {
     const client = clientQuery.data;
 
     return (
-        <div className="lbcms-main min-h-screen">
+        <><AppSidebar /><div className="lbcms-main min-h-screen">
             <PageHeader
                 title={client.client_name}
                 description={client.company_name || "Client profile"}
