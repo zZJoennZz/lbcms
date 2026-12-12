@@ -19,7 +19,7 @@ class Client extends Model
         'pipeline_stage',
     ];
 
-    public function industry(): BelongsTo
+    public function profileInsight(): HasOne\n    {\n        return $this->hasOne(ClientProfileInsight::class);\n    }\n\n    public function industry(): BelongsTo
     {
         return $this->belongsTo(Industry::class);
     }
