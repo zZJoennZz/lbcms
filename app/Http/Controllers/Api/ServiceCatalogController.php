@@ -16,7 +16,10 @@ class ServiceCatalogController extends Controller
     {
         $services = Service::query()
             ->with('category')
-            ->when($request->boolean('active_only'), fn ($query) => $query->where('is_active', true))
+            ->when(
+                ! $request->has('active_only') || $request->boolean('active_only'),
+                fn ($query) => $query->where('is_active', true),
+            )
             ->when($request->filled('type'), fn ($query) => $query->where('type', $request->string('type')->toString()))
             ->when($request->filled('category_id'), fn ($query) => $query->where('service_category_id', $request->integer('category_id')))
             ->when($request->filled('search'), function ($query) use ($request) {
