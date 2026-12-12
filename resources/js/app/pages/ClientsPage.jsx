@@ -7,6 +7,8 @@ import {
     deleteClient,
     getClient,
     getClients,
+    getClientServiceRecommendations,
+    generateClientServiceRecommendations,
     saveClientProfileInsight,
     updateClient,
 } from "../services/clientApi";
@@ -512,6 +514,22 @@ export function ClientDetailPage() {
         },
     });
 
+    const recommendationsQuery = useQuery({
+        queryKey: ["client-service-recommendations", clientId],
+        queryFn: () => getClientServiceRecommendations(clientId),
+        enabled: Boolean(clientId),
+    });
+
+    const generateRecommendationsMutation = useMutation({
+        mutationFn: () => generateClientServiceRecommendations(clientId),
+        onSuccess: (recommendations) => {
+            queryClient.setQueryData(
+                ["client-service-recommendations", clientId],
+                recommendations,
+            );
+        },
+    });
+
     if (clientQuery.isPending) return <div className="lbcms-main">Loading client...</div>;
     if (clientQuery.isError) return <div className="lbcms-main"><ErrorMessage>{getErrorMessage(clientQuery.error)}</ErrorMessage></div>;
 
@@ -577,6 +595,57 @@ export function ClientDetailPage() {
                         <p className="mt-2 text-sm text-ink-soft">No AI-generated profile has been approved yet.</p>
                     )}
                 </div>
+                <section className="lbcms-card max-w-3xl space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 className="text-sm font-bold text-ink">AI service recommendations</h2>
+                            <p className="mt-1 text-xs text-ink-soft">Catalog-backed suggestions based on this client's needs.</p>
+                        </div>
+                        <PrimaryButton
+                            type="button"
+                            onClick={() => generateRecommendationsMutation.mutate()}
+                            disabled={generateRecommendationsMutation.isPending}
+                        >
+                            {generateRecommendationsMutation.isPending ? "Finding matches..." : "Generate recommendations"}
+                        </PrimaryButton>
+                    </div>
+                    {generateRecommendationsMutation.isError && (
+                        <ErrorMessage>{getErrorMessage(generateRecommendationsMutation.error)}</ErrorMessage>
+                    )}
+                    {recommendationsQuery.isPending ? (
+                        <p className="text-sm text-ink-soft">Loading recommendations...</p>
+                    ) : recommendationsQuery.isError ? (
+                        <ErrorMessage>{getErrorMessage(recommendationsQuery.error)}</ErrorMessage>
+                    ) : recommendationsQuery.data?.length ? (
+                        <div className="space-y-3">
+                            {recommendationsQuery.data.map((recommendation) => (
+                                <article key={recommendation.id} className="rounded-xl border border-surface-200 p-4">
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <div>
+                                            <h3 className="font-bold text-ink">{recommendation.service?.name || "Service"}</h3>
+                                            <p className="mt-1 text-xs text-ink-light">{recommendation.service?.category?.name || "Uncategorized"}</p>
+                                        </div>
+                                        <span className="rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">
+                                            {Number(recommendation.relevance_score).toFixed(1)}% match
+                                        </span>
+                                    </div>
+                                    <p className="mt-3 text-sm leading-relaxed text-ink-soft">{recommendation.reason}</p>
+                                    {recommendation.matched_triggers?.length > 0 && (
+                                        <div className="mt-3">
+                                            <p className="text-xs font-bold uppercase text-ink-light">Matched needs</p>
+                                            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">
+                                                {recommendation.matched_triggers.map((trigger, index) => <li key={index}>{trigger}</li>)}
+                                            </ul>
+                                        </div>
+                                    )}
+                                    <p className="mt-3 text-xs capitalize text-ink-light">Status: {recommendation.status}</p>
+                                </article>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-ink-soft">No recommendations yet. Generate matches when the client profile and service catalog are ready.</p>
+                    )}
+                </section>
                 <div className="border-t border-surface-200 pt-5">
                     <p className="text-xs font-bold uppercase text-ink-light">Profile notes</p>
                     <p className="mt-2 whitespace-pre-wrap leading-relaxed text-ink-soft">{client.profile_notes || "No notes added."}</p>
