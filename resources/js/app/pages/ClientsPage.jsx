@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import {
+    analyzeClientProfile,
     createClient,
     deleteClient,
     getClient,
@@ -290,6 +291,10 @@ export function ClientFormPage() {
         pipeline_stage: clientQuery.data.pipeline_stage ?? "Prospect",
     } : EMPTY_CLIENT);
 
+    const analysisMutation = useMutation({
+        mutationFn: analyzeClientProfile,
+    });
+
     const saveMutation = useMutation({
         mutationFn: (payload) => isEditing ? updateClient(clientId, payload) : createClient(payload),
         onSuccess: (client) => {
@@ -302,10 +307,16 @@ export function ClientFormPage() {
     if (isEditing && clientQuery.isPending) return <div className="lbcms-main">Loading client...</div>;
     if (isEditing && clientQuery.isError) return <div className="lbcms-main"><ErrorMessage>{getErrorMessage(clientQuery.error)}</ErrorMessage></div>;
 
-    const updateField = (field) => (event) => setForm((current) => ({
-        ...(current ?? values),
-        [field]: event.target.value,
-    }));
+    const updateField = (field) => (event) => {
+        if (field === "profile_notes") {
+            analysisMutation.reset();
+        }
+
+        setForm((current) => ({
+            ...(current ?? values),
+            [field]: event.target.value,
+        }));
+    };
 
     const submit = (event) => {
         event.preventDefault();
@@ -332,16 +343,79 @@ export function ClientFormPage() {
                         {PIPELINE_STAGES.map((item) => <option key={item} value={item}>{item}</option>)}
                     </SelectField>
                 </div>
-                <label className="block space-y-1.5">
-                    <span className="text-xs font-bold text-ink-soft">Profile notes</span>
-                    <textarea
-                        rows={5}
-                        value={values.profile_notes}
-                        onChange={updateField("profile_notes")}
-                        placeholder="Add background, needs, goals, and other client notes..."
-                        className="w-full rounded-xl border border-surface-300 bg-white px-3.5 py-3 text-sm outline-none focus:border-lime-500 focus:ring-4 focus:ring-lime-500/15"
-                    />
-                </label>
+                <div className="space-y-2">
+                    <label className="block space-y-1.5">
+                        <span className="text-xs font-bold text-ink-soft">Profile notes</span>
+                        <textarea
+                            rows={6}
+                            value={values.profile_notes}
+                            onChange={updateField("profile_notes")}
+                            placeholder="Add background, needs, goals, and other client notes..."
+                            className="w-full rounded-xl border border-surface-300 bg-white px-3.5 py-3 text-sm outline-none focus:border-lime-500 focus:ring-4 focus:ring-lime-500/15"
+                        />
+                    </label>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-xs text-ink-light">Add at least 20 characters to generate an AI profile draft.</p>
+                        <button
+                            type="button"
+                            onClick={() => analysisMutation.mutate(values.profile_notes)}
+                            disabled={analysisMutation.isPending || values.profile_notes.trim().length < 20}
+                            className="inline-flex items-center gap-2 rounded-full border border-lime-600 px-4 py-2 text-sm font-bold text-lime-800 transition hover:bg-lime-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" />
+                            {analysisMutation.isPending ? "Analyzing notes..." : "Generate profile draft"}
+                        </button>
+                    </div>
+                </div>
+
+                {analysisMutation.isError && (
+                    <ErrorMessage>{getErrorMessage(analysisMutation.error)}</ErrorMessage>
+                )}
+
+                {analysisMutation.data && (
+                    <section className="rounded-2xl border border-lime-200 bg-lime-50/60 p-5" aria-live="polite">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <p className="text-sm font-bold text-ink">AI profile draft</p>
+                                <p className="mt-1 text-xs text-ink-soft">Review the extracted details before using them.</p>
+                            </div>
+                            <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-lime-800 ring-1 ring-lime-200">
+                                {analysisMutation.data.sentiment}
+                            </span>
+                        </div>
+
+                        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <p className="text-xs font-bold uppercase tracking-wide text-ink-light">Industry</p>
+                                <p className="mt-1 text-sm font-semibold text-ink">{analysisMutation.data.industry || "Not identified"}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs font-bold uppercase tracking-wide text-ink-light">Company size indicators</p>
+                                {analysisMutation.data.company_size_indicators?.length ? (
+                                    <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">
+                                        {analysisMutation.data.company_size_indicators.map((item, index) => <li key={index}>{item}</li>)}
+                                    </ul>
+                                ) : <p className="mt-1 text-sm text-ink-soft">Not identified</p>}
+                            </div>
+                            <div className="sm:col-span-2">
+                                <p className="text-xs font-bold uppercase tracking-wide text-ink-light">Explicit pain points</p>
+                                {analysisMutation.data.pain_points?.length ? (
+                                    <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">
+                                        {analysisMutation.data.pain_points.map((item, index) => <li key={index}>{item}</li>)}
+                                    </ul>
+                                ) : <p className="mt-1 text-sm text-ink-soft">No explicit pain points identified.</p>}
+                            </div>
+                            <div className="sm:col-span-2">
+                                <p className="text-xs font-bold uppercase tracking-wide text-ink-light">Executive snapshot</p>
+                                <p className="mt-1 text-sm leading-relaxed text-ink">{analysisMutation.data.executive_snapshot}</p>
+                            </div>
+                        </div>
+
+                        <p className="mt-5 border-t border-lime-200 pt-3 text-xs leading-relaxed text-ink-soft">
+                            Draft only. Your original profile notes remain unchanged. These insights are not saved to the client record yet.
+                        </p>
+                    </section>
+                )}
                 {saveMutation.isError && <ErrorMessage>{getErrorMessage(saveMutation.error)}</ErrorMessage>}
                 <div className="flex justify-end">
                     <PrimaryButton type="submit" disabled={saveMutation.isPending}>
