@@ -51,6 +51,7 @@ export function ServicesPage() {
         queryFn: () => getServices({
             search: search || undefined,
             type: typeFilter || undefined,
+            active_only: false,
         }),
     });
 
