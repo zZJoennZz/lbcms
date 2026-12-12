@@ -1,29 +1,31 @@
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthContext } from "./contexts/AuthContext";
-import PrivateRoute from './routes/PrivateRoute';
-import PublicRoute from './routes/PublicRoute';
-import PreLoader from './components/PreLoader';
-import { Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import PublicRoute from "./routes/PublicRoute";
+import PreLoader from "./components/PreLoader";
+import {
+    ClientDetailPage,
+    ClientFormPage,
+    ClientsPage,
+} from "./pages/ClientsPage";
 
 export default function App() {
-    let isAuth = false;
-    const contextValue = useMemo(
-        () => ({
-            isAuth,
-        }),
-        [
-            isAuth,
-        ]
-    );
+    const isAuth = false;
+    const contextValue = useMemo(() => ({ isAuth }), [isAuth]);
 
-    return <AuthContext.Provider value={contextValue}>
-                <Suspense fallback={<PreLoader />}>
-                    <Routes>
-                        <Route element={<PublicRoute />}>
-                            <Route path="/" element={<div>ASDASD</div>} />
-                        </Route>
-                    </Routes>
-                </Suspense>
-            </AuthContext.Provider>;
+    return (
+        <AuthContext.Provider value={contextValue}>
+            <Suspense fallback={<PreLoader />}>
+                <Routes>
+                    <Route element={<PublicRoute />}>
+                        <Route path="/" element={<Navigate to="/clients" replace />} />
+                        <Route path="/clients" element={<ClientsPage />} />
+                        <Route path="/clients/new" element={<ClientFormPage />} />
+                        <Route path="/clients/:clientId" element={<ClientDetailPage />} />
+                        <Route path="/clients/:clientId/edit" element={<ClientFormPage />} />
+                    </Route>
+                </Routes>
+            </Suspense>
+        </AuthContext.Provider>
+    );
 }

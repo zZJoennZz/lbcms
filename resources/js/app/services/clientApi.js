@@ -1,0 +1,31 @@
+import axios from "axios";
+
+const clientEndpoint = "/api/clients";
+
+export async function getClients(params = {}) {
+    const { data } = await axios.get(clientEndpoint, { params });
+
+    return data;
+}
+
+export async function getClient(clientId) {
+    const { data } = await axios.get(`${clientEndpoint}/${clientId}`);
+
+    return data.data ?? data;
+}
+
+export async function createClient(payload) {
+    const { data } = await axios.post(clientEndpoint, payload);
+
+    return data.data ?? data;
+}
+
+export async function updateClient(clientId, payload) {
+    const { data } = await axios.put(`${clientEndpoint}/${clientId}`, payload);
+
+    return data.data ?? data;
+}
+
+export async function deleteClient(clientId) {
+    await axios.delete(`${clientEndpoint}/${clientId}`);
+}

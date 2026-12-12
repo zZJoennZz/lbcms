@@ -8,16 +8,33 @@ use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
 use App\Models\Client;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 class ClientController extends Controller
 {
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return ClientResource::collection(
-            Client::query()->latest()->paginate(15)
-        );
+        $query = Client::query()->latest();
+
+        if ($request->filled('search')) {
+            $search = $request->string('search')->trim()->toString();
+
+            $query->where(function ($builder) use ($search) {
+                $builder
+                    ->where('client_name', 'like', "%{$search}%")
+                    ->orWhere('company_name', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('pipeline_stage')) {
+            $query->where('pipeline_stage', $request->string('pipeline_stage')->toString());
+        }
+
+        $perPage = min(max($request->integer('per_page', 15), 1), 100);
+
+        return ClientResource::collection($query->paginate($perPage));
     }
 
     public function store(StoreClientRequest $request): JsonResponse
