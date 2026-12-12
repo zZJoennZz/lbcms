@@ -265,7 +265,7 @@ export function ClientsPage() {
                     </>
                 )}
             </section>
-        </div>
+        </div></>
     );
 }
 
@@ -349,7 +349,7 @@ export function ClientFormPage() {
                     </PrimaryButton>
                 </div>
             </form>
-        </div>
+        </div></>
     );
 }
 
@@ -413,6 +413,6 @@ export function ClientDetailPage() {
                     </button>
                 </div>
             </section>
-        </div>
+        </div></>
     );
 }
