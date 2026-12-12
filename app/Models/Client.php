@@ -30,4 +30,9 @@ class Client extends Model
     {
         return $this->hasOne(ClientProfileInsight::class);
     }
+
+    public function serviceRecommendations(): HasMany
+    {
+        return $this->hasMany(ServiceRecommendation::class);
+    }
 }
