@@ -89,7 +89,9 @@ class ClientProfileAnalyzer
             'sentiment' => ['required', 'string', 'in:Urgent,Price Sensitive,Exploring Options,Neutral'],
         ])->validate();
 
-        if (substr_count($validated['executive_snapshot'], '.') < 3) {
+        $sentences = preg_split('/(?<=[.!?])\s+/u', trim($validated['executive_snapshot']));
+
+        if (count($sentences) !== 3) {
             throw new RuntimeException('OpenRouter returned an executive snapshot that is not three sentences.');
         }
 
