@@ -9,6 +9,15 @@ export async function analyzeClientProfile(notes) {
     return data.data;
 }
 
+export async function saveClientProfileInsight(clientId, payload) {
+    const { data } = await axios.put(
+        `${clientEndpoint}/${clientId}/profile-insight`,
+        payload,
+    );
+
+    return data.data;
+}
+
 export async function getClients(params = {}) {
     const { data } = await axios.get(clientEndpoint, { params });
 
