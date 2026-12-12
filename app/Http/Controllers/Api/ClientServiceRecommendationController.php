@@ -15,6 +15,10 @@ class ClientServiceRecommendationController extends Controller
     {
         $recommendations = $client->serviceRecommendations()
             ->with('service.category')
+            ->whereIn('status', [
+                ServiceRecommendation::STATUS_SUGGESTED,
+                ServiceRecommendation::STATUS_ACCEPTED,
+            ])
             ->latest()
             ->get();
 
