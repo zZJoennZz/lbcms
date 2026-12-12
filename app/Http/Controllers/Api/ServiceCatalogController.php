@@ -60,9 +60,9 @@ class ServiceCatalogController extends Controller
 
     public function destroy(Service $service): JsonResponse
     {
-        if ($service->clientAssignments()->exists()) {
+        if ($service->clientAssignments()->exists() || $service->recommendations()->exists()) {
             return response()->json([
-                'message' => 'This catalog item has client assignment history and cannot be deleted. Deactivate it instead.',
+                'message' => 'This catalog item has client assignment or recommendation history and cannot be deleted. Deactivate it instead.',
             ], 409);
         }
 
