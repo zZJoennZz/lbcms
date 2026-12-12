@@ -34,6 +34,11 @@ it('saves approved profile insights for the current client notes', function () {
         'sentiment' => 'Exploring Options',
         'source_notes_hash' => hash('sha256', $notes),
     ]);
+
+    $this->getJson("/api/clients/{$client->id}")
+        ->assertOk()
+        ->assertJsonPath('data.profile_insight.industry', 'Logistics')
+        ->assertJsonPath('data.profile_insight.sentiment', 'Exploring Options');
 });
 
 it('rejects approved insights when the client notes have changed', function () {
