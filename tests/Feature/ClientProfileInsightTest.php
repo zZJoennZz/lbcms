@@ -67,7 +67,7 @@ it('validates the approved profile insight fields', function () {
 
     $this->putJson("/api/clients/{$client->id}/profile-insight", $payload)
         ->assertUnprocessable()
-        ->assertJsonValidationErrors(['sentiment']);
+        ->assertJsonValidationErrors(['sentiment', 'executive_snapshot']);
 });
 
 it('updates the existing insight instead of creating a duplicate', function () {
