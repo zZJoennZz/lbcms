@@ -21,6 +21,24 @@ class ClientResource extends JsonResource
             'pipeline_stage' => $this->pipeline_stage,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'profile_insight' => $this->whenLoaded('profileInsight', function () {
+                $insight = $this->profileInsight;
+
+                if (! $insight) {
+                    return null;
+                }
+
+                return [
+                    'id' => $insight->id,
+                    'industry' => $insight->industry,
+                    'company_size_indicators' => $insight->company_size_indicators,
+                    'pain_points' => $insight->pain_points,
+                    'executive_snapshot' => $insight->executive_snapshot,
+                    'sentiment' => $insight->sentiment,
+                    'created_at' => $insight->created_at,
+                    'updated_at' => $insight->updated_at,
+                ];
+            }),
         ];
     }
 }
