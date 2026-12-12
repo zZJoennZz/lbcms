@@ -40,4 +40,9 @@ class Service extends Model
     {
         return $this->hasMany(ServiceRecommendation::class);
     }
+
+    public function clientAssignments(): HasMany
+    {
+        return $this->hasMany(ClientServiceAssignment::class);
+    }
 }
