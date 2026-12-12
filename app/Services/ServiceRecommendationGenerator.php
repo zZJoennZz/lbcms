@@ -34,6 +34,7 @@ class ServiceRecommendationGenerator
 
         $catalog = $services->map(fn (Service $service): array => [
             'id' => $service->id,
+            'type' => $service->type,
             'name' => $service->name,
             'category' => $service->category?->name,
             'description' => $service->description,
