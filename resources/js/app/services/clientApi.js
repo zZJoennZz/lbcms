@@ -67,3 +67,56 @@ export async function getServices(params = {}) {
 
     return data.data;
 }
+
+export async function getServiceCategories() {
+    const { data } = await axios.get("/api/service-categories");
+
+    return data.data;
+}
+
+export async function createService(payload) {
+    const { data } = await axios.post("/api/services", payload);
+
+    return data.data;
+}
+
+export async function updateService(serviceId, payload) {
+    const { data } = await axios.put(`/api/services/${serviceId}`, payload);
+
+    return data.data;
+}
+
+export async function deleteService(serviceId) {
+    await axios.delete(`/api/services/${serviceId}`);
+}
+
+export async function getClientServiceAssignments(clientId) {
+    const { data } = await axios.get(
+        `${clientEndpoint}/${clientId}/service-assignments`,
+    );
+
+    return data.data;
+}
+
+export async function assignServiceToClient(clientId, payload) {
+    const { data } = await axios.post(
+        `${clientEndpoint}/${clientId}/service-assignments`,
+        payload,
+    );
+
+    return data.data;
+}
+
+export async function acceptClientServiceRecommendation(clientId, recommendationId) {
+    const { data } = await axios.post(
+        `${clientEndpoint}/${clientId}/service-recommendations/${recommendationId}/accept`,
+    );
+
+    return data.data;
+}
+
+export async function removeClientServiceAssignment(clientId, assignmentId) {
+    await axios.delete(
+        `${clientEndpoint}/${clientId}/service-assignments/${assignmentId}`,
+    );
+}

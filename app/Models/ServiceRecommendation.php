@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ServiceRecommendation extends Model
 {
@@ -42,5 +43,10 @@ class ServiceRecommendation extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    public function assignment(): HasOne
+    {
+        return $this->hasOne(ClientServiceAssignment::class);
     }
 }

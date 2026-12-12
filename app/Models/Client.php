@@ -35,4 +35,9 @@ class Client extends Model
     {
         return $this->hasMany(ServiceRecommendation::class);
     }
+
+    public function serviceAssignments(): HasMany
+    {
+        return $this->hasMany(ClientServiceAssignment::class);
+    }
 }

@@ -9,6 +9,8 @@ LBCMS is an AI-assisted CRM and advisor workspace built with Laravel, React, and
 - Human-reviewed client profile insights, saved separately from original notes.
 - Service and product catalog with categories, semantic keywords, and trigger conditions.
 - AI-generated service recommendations with relevance scores and explanations grounded in client information and catalog entries.
+- Service and product catalog management with create, edit, deactivate, and delete controls.
+- Manual or AI-assisted assignment of catalog items to client profiles, with assignment history.
 
 ## Technology
 
@@ -64,9 +66,19 @@ The initial catalog seeder includes illustrative entries for Fleet Insurance, Wo
 
 ## Service recommendation API
 
-- `GET /api/services`: list active catalog services.
+- `GET /api/services`: list catalog items, with optional `search`, `type`, `category_id`, and `active_only` filters.
+- `GET /api/service-categories`: list active catalog categories.
+- `POST /api/services`: create a service or product.
+- `PUT /api/services/{service}`: update a catalog item.
+- `DELETE /api/services/{service}`: delete an item when it has no client assignment history; otherwise deactivate it.
 - `GET /api/clients/{client}/service-recommendations`: list saved recommendations for a client.
 - `POST /api/clients/{client}/service-recommendations/generate`: generate and persist up to three recommendations for a client.
+- `GET /api/clients/{client}/service-assignments`: list active client assignments.
+- `POST /api/clients/{client}/service-assignments`: manually assign an active service or product.
+- `POST /api/clients/{client}/service-recommendations/{recommendation}/accept`: accept an AI suggestion and create a client assignment.
+- `DELETE /api/clients/{client}/service-assignments/{assignment}`: cancel an assignment while preserving its history.
+
+The client detail page supports AI suggestions and manual catalog selection. Accepting an AI suggestion creates a client assignment with its source and recommendation reference; manual assignments are recorded separately. Removing an assignment cancels it rather than deleting its history. Catalog items with assignment history cannot be hard-deleted and should be deactivated instead.
 
 The generator uses the client's original notes and approved profile insights when available. It only accepts service IDs from the active catalog, checks returned trigger conditions against the catalog, and does not create new catalog entries. Relevance scores are model-generated ranking signals, not measured probabilities or guarantees of eligibility.
 
@@ -89,4 +101,4 @@ npm run build
 
 ## Project status
 
-The service catalog and recommendation API are under active development. PGVector embeddings and true vector similarity search are not yet enabled in this branch.
+The service catalog CRUD interface, client assignment workflows, and recommendation API are implemented on the feature branch. PGVector embeddings and true vector similarity search are not yet enabled in this branch.
