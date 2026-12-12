@@ -3,12 +3,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import {
     analyzeClientProfile,
+    acceptClientServiceRecommendation,
+    assignServiceToClient,
     createClient,
     deleteClient,
     getClient,
     getClients,
     getClientServiceRecommendations,
+    getClientServiceAssignments,
+    getServices,
     generateClientServiceRecommendations,
+    removeClientServiceAssignment,
     saveClientProfileInsight,
     updateClient,
 } from "../services/clientApi";
@@ -533,6 +538,42 @@ export function ClientDetailPage() {
         },
     });
 
+    const [selectedServiceId, setSelectedServiceId] = useState("");
+
+    const assignmentsQuery = useQuery({
+        queryKey: ["client-service-assignments", clientId],
+        queryFn: () => getClientServiceAssignments(clientId),
+        enabled: Boolean(clientId),
+    });
+
+    const activeServicesQuery = useQuery({
+        queryKey: ["services", "active-for-assignment"],
+        queryFn: () => getServices({ active_only: true }),
+    });
+
+    const refreshClientServices = () => {
+        queryClient.invalidateQueries({ queryKey: ["client-service-assignments", clientId] });
+        queryClient.invalidateQueries({ queryKey: ["client-service-recommendations", clientId] });
+    };
+
+    const assignMutation = useMutation({
+        mutationFn: () => assignServiceToClient(clientId, { service_id: Number(selectedServiceId) }),
+        onSuccess: () => {
+            setSelectedServiceId("");
+            refreshClientServices();
+        },
+    });
+
+    const acceptRecommendationMutation = useMutation({
+        mutationFn: (recommendationId) => acceptClientServiceRecommendation(clientId, recommendationId),
+        onSuccess: refreshClientServices,
+    });
+
+    const removeAssignmentMutation = useMutation({
+        mutationFn: (assignmentId) => removeClientServiceAssignment(clientId, assignmentId),
+        onSuccess: refreshClientServices,
+    });
+
     if (clientQuery.isPending) return <div className="lbcms-main">Loading client...</div>;
     if (clientQuery.isError) return <div className="lbcms-main"><ErrorMessage>{getErrorMessage(clientQuery.error)}</ErrorMessage></div>;
 
@@ -599,6 +640,73 @@ export function ClientDetailPage() {
                     )}
                 </div>
                 <section className="lbcms-card max-w-3xl space-y-4">
+                    <div>
+                        <h2 className="text-sm font-bold text-ink">Assigned services & products</h2>
+                        <p className="mt-1 text-xs text-ink-soft">Items selected for this client, whether manually or through AI suggestions.</p>
+                    </div>
+                    {assignmentsQuery.isPending ? (
+                        <p className="text-sm text-ink-soft">Loading assigned items...</p>
+                    ) : assignmentsQuery.isError ? (
+                        <ErrorMessage>{getErrorMessage(assignmentsQuery.error)}</ErrorMessage>
+                    ) : assignmentsQuery.data?.length ? (
+                        <div className="space-y-2">
+                            {assignmentsQuery.data.map((assignment) => (
+                                <article key={assignment.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-200 p-3">
+                                    <div>
+                                        <p className="font-bold text-ink">{assignment.service?.name}</p>
+                                        <p className="mt-1 text-xs capitalize text-ink-light">
+                                            {assignment.service?.type} · {assignment.service?.category?.name || "Uncategorized"} · Added {assignment.source}
+                                        </p>
+                                        {assignment.notes && <p className="mt-2 text-sm text-ink-soft">{assignment.notes}</p>}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        disabled={removeAssignmentMutation.isPending}
+                                        onClick={() => {
+                                            if (window.confirm(`Remove ${assignment.service?.name} from this client?`)) {
+                                                removeAssignmentMutation.mutate(assignment.id);
+                                            }
+                                        }}
+                                        className="text-sm font-semibold text-rose-600 hover:underline disabled:opacity-50"
+                                    >
+                                        Remove
+                                    </button>
+                                </article>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-sm text-ink-soft">No services or products assigned yet.</p>
+                    )}
+                    <form
+                        className="flex flex-wrap items-end gap-3 border-t border-surface-200 pt-4"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            if (selectedServiceId) assignMutation.mutate();
+                        }}
+                    >
+                        <label className="min-w-[220px] flex-1 space-y-1.5">
+                            <span className="text-xs font-bold text-ink-soft">Manual selection</span>
+                            <select
+                                required
+                                value={selectedServiceId}
+                                onChange={(event) => setSelectedServiceId(event.target.value)}
+                                className="w-full rounded-xl border border-surface-300 bg-white px-3.5 py-3 text-sm"
+                            >
+                                <option value="">Choose a service or product...</option>
+                                {(activeServicesQuery.data ?? []).map((item) => (
+                                    <option key={item.id} value={item.id}>{item.name} ({item.type})</option>
+                                ))}
+                            </select>
+                        </label>
+                        <PrimaryButton type="submit" disabled={!selectedServiceId || assignMutation.isPending || activeServicesQuery.isPending}>
+                            {assignMutation.isPending ? "Assigning..." : "Assign manually"}
+                        </PrimaryButton>
+                    </form>
+                    {assignMutation.isError && <ErrorMessage>{getErrorMessage(assignMutation.error)}</ErrorMessage>}
+                    {removeAssignmentMutation.isError && <ErrorMessage>{getErrorMessage(removeAssignmentMutation.error)}</ErrorMessage>}
+                    {acceptRecommendationMutation.isError && <ErrorMessage>{getErrorMessage(acceptRecommendationMutation.error)}</ErrorMessage>}
+                </section>
+                <section className="lbcms-card max-w-3xl space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="text-sm font-bold text-ink">AI service recommendations</h2>
@@ -641,7 +749,19 @@ export function ClientDetailPage() {
                                             </ul>
                                         </div>
                                     )}
-                                    <p className="mt-3 text-xs capitalize text-ink-light">Status: {recommendation.status}</p>
+                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                        <p className="text-xs capitalize text-ink-light">Status: {recommendation.status}</p>
+                                        {recommendation.status === "suggested" && (
+                                            <button
+                                                type="button"
+                                                disabled={acceptRecommendationMutation.isPending}
+                                                onClick={() => acceptRecommendationMutation.mutate(recommendation.id)}
+                                                className="rounded-full bg-lime-500 px-4 py-2 text-xs font-bold text-white hover:bg-lime-600 disabled:opacity-50"
+                                            >
+                                                {acceptRecommendationMutation.isPending ? "Assigning..." : "Assign to client"}
+                                            </button>
+                                        )}
+                                    </div>
                                 </article>
                             ))}
                         </div>
