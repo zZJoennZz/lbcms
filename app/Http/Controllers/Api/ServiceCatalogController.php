@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreServiceRequest;
+use App\Http\Requests\UpdateServiceRequest;
 use App\Models\Service;
+use App\Models\ServiceCategory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -13,8 +16,9 @@ class ServiceCatalogController extends Controller
     {
         $services = Service::query()
             ->with('category')
-            ->where('is_active', true)
-            ->whereHas('category', fn ($query) => $query->where('is_active', true))
+            ->when($request->boolean('active_only'), fn ($query) => $query->where('is_active', true))
+            ->when($request->filled('type'), fn ($query) => $query->where('type', $request->string('type')->toString()))
+            ->when($request->filled('category_id'), fn ($query) => $query->where('service_category_id', $request->integer('category_id')))
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->trim()->toString();
 
@@ -23,19 +27,47 @@ class ServiceCatalogController extends Controller
                         ->orWhere('description', 'like', "%{$search}%");
                 });
             })
+            ->orderBy('type')
             ->orderBy('name')
-            ->get()
-            ->map(fn (Service $service): array => [
-                'id' => $service->id,
-                'type' => $service->type,
-                'name' => $service->name,
-                'slug' => $service->slug,
-                'description' => $service->description,
-                'semantic_keywords' => $service->semantic_keywords,
-                'trigger_conditions' => $service->trigger_conditions,
-                'category' => $service->category?->only(['id', 'name', 'slug']),
-            ]);
+            ->get();
 
         return response()->json(['data' => $services]);
+    }
+
+    public function categories(): JsonResponse
+    {
+        return response()->json([
+            'data' => ServiceCategory::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug', 'description']),
+        ]);
+    }
+
+    public function store(StoreServiceRequest $request): JsonResponse
+    {
+        $service = Service::query()->create($request->validated());
+
+        return response()->json(['data' => $service->load('category')], 201);
+    }
+
+    public function update(UpdateServiceRequest $request, Service $service): JsonResponse
+    {
+        $service->update($request->validated());
+
+        return response()->json(['data' => $service->refresh()->load('category')]);
+    }
+
+    public function destroy(Service $service): JsonResponse
+    {
+        if ($service->clientAssignments()->exists()) {
+            return response()->json([
+                'message' => 'This catalog item has client assignment history and cannot be deleted. Deactivate it instead.',
+            ], 409);
+        }
+
+        $service->delete();
+
+        return response()->json(['message' => 'Catalog item deleted.']);
     }
 }
