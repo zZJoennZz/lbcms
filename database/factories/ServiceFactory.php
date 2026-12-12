@@ -17,6 +17,7 @@ class ServiceFactory extends Factory
 
         return [
             'service_category_id' => ServiceCategory::factory(),
+            'type' => 'service',
             'name' => ucwords($name),
             'slug' => str($name)->slug()->toString(),
             'description' => fake()->paragraph(),
