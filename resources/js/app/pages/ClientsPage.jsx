@@ -113,6 +113,9 @@ function AppSidebar() {
                 <NavLink to="/clients" end className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
                     <i className="fa-solid fa-users" aria-hidden="true" /> Clients
                 </NavLink>
+                <NavLink to="/services" className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
+                    <i className="fa-solid fa-boxes-stacked" aria-hidden="true" /> Services & Products
+                </NavLink>
             </nav>
             <div className="lbcms-sidebar-footer">
                 <div className="lbcms-avatar">AD</div>
