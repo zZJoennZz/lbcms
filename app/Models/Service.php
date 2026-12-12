@@ -13,6 +13,7 @@ class Service extends Model
 
     protected $fillable = [
         'service_category_id',
+        'type',
         'name',
         'slug',
         'description',
