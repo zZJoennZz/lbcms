@@ -27,6 +27,7 @@ class ServiceCatalogController extends Controller
             ->get()
             ->map(fn (Service $service): array => [
                 'id' => $service->id,
+                'type' => $service->type,
                 'name' => $service->name,
                 'slug' => $service->slug,
                 'description' => $service->description,
