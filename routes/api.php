@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\ClientProfileAnalysisController;
 use App\Http\Controllers\Api\ClientProfileInsightController;
+use App\Http\Controllers\Api\ClientServiceRecommendationController;
+use App\Http\Controllers\Api\ServiceCatalogController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('clients/analyze-profile', ClientProfileAnalysisController::class);
