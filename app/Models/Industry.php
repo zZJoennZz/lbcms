@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -37,13 +38,18 @@ class Industry extends Model
                 $base = Str::slug($industry->name);
                 $slug = $base;
                 $i = 1;
-                while (static::where('slug', $slug)->where('id', '!=', $industry->id ?? 0)->exists()) {
+                while (static::withTrashed()->where('slug', $slug)->where('id', '!=', $industry->id ?? 0)->exists()) {
                     $slug = "{$base}-{$i}";
                     $i++;
                 }
                 $industry->slug = $slug;
             }
         });
+    }
+
+    public function clients(): HasMany
+    {
+        return $this->hasMany(Client::class);
     }
 
     /* ---------------- Scopes ---------------- */

@@ -7,6 +7,7 @@ import AdminRoute from "./routes/AdminRoute";
 import PreLoader from "./components/PreLoader";
 import { ClientDetailPage, ClientFormPage, ClientsPage } from "./pages/ClientsPage";
 import { ServicesPage } from "./pages/ServicesPage";
+import { IndustriesPage } from "./pages/IndustriesPage";
 import { LoginPage } from "./pages/LoginPage";
 import { UsersPage } from "./pages/UsersPage";
 import { AccountPage } from "./pages/AccountPage";
@@ -51,6 +52,7 @@ export default function App() {
                         <Route path="/" element={<Navigate to="/clients" replace />} />
                         <Route path="/clients" element={<ClientsPage />} />
                         <Route path="/services" element={<ServicesPage />} />
+                        <Route path="/industries" element={<IndustriesPage />} />
                         <Route path="/clients/new" element={<ClientFormPage />} />
                         <Route path="/clients/:clientId" element={<ClientDetailPage />} />
                         <Route path="/clients/:clientId/edit" element={<ClientFormPage />} />

@@ -11,6 +11,7 @@ import {
     getClients,
     getClientServiceRecommendations,
     getClientServiceAssignments,
+    getIndustries,
     getServices,
     generateClientServiceRecommendations,
     removeClientServiceAssignment,
@@ -120,6 +121,9 @@ function AppSidebar() {
                 </NavLink>
                 <NavLink to="/services" className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
                     <i className="fa-solid fa-boxes-stacked" aria-hidden="true" /> Services & Products
+                </NavLink>
+                <NavLink to="/industries" className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
+                    <i className="fa-solid fa-industry" aria-hidden="true" /> Industries
                 </NavLink>
             </nav>
             <div className="lbcms-sidebar-footer">
@@ -287,6 +291,13 @@ export function ClientFormPage() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
+    const industriesQuery = useQuery({
+        queryKey: ["industries", "active"],
+        queryFn: () => getIndustries({ active_only: false }),
+    });
+
+    const industries = industriesQuery.data ?? [];
+
     const clientQuery = useQuery({
         queryKey: ["client", clientId],
         queryFn: () => getClient(clientId),
@@ -399,7 +410,10 @@ export function ClientFormPage() {
                 <div className="grid gap-5 sm:grid-cols-2">
                     <TextField label="Client name *" required maxLength={255} value={values.client_name} onChange={updateField("client_name")} placeholder="Full name" />
                     <TextField label="Company" maxLength={255} value={values.company_name} onChange={updateField("company_name")} placeholder="Company name" />
-                    <TextField label="Industry ID" type="number" min="1" value={values.industry_id} onChange={updateField("industry_id")} placeholder="Optional industry ID" />
+                    <SelectField label="Industry" value={values.industry_id} onChange={updateField("industry_id")} disabled={industriesQuery.isPending}>
+                        <option value="">Not specified</option>
+                        {industries.map((industry) => <option key={industry.id} value={industry.id} disabled={!industry.is_active && Number(values.industry_id) !== industry.id}>{industry.name}{industry.is_active ? "" : " (Inactive)"}</option>)}
+                    </SelectField>
                     <SelectField label="Pipeline stage" value={values.pipeline_stage} onChange={updateField("pipeline_stage")}>
                         {PIPELINE_STAGES.map((item) => <option key={item} value={item}>{item}</option>)}
                     </SelectField>
@@ -594,7 +608,7 @@ export function ClientDetailPage() {
             <section className="lbcms-card max-w-3xl space-y-5">
                 <div className="grid gap-5 sm:grid-cols-2">
                     <div><p className="text-xs font-bold uppercase text-ink-light">Pipeline stage</p><p className="mt-2 font-bold text-ink">{client.pipeline_stage}</p></div>
-                    <div><p className="text-xs font-bold uppercase text-ink-light">Industry ID</p><p className="mt-2 font-bold text-ink">{client.industry_id ?? "Not assigned"}</p></div>
+                    <div><p className="text-xs font-bold uppercase text-ink-light">Industry</p><p className="mt-2 font-bold text-ink">{client.industry?.name || "Not assigned"}</p></div>
                     <div><p className="text-xs font-bold uppercase text-ink-light">Created</p><p className="mt-2 font-semibold text-ink">{client.created_at ? new Date(client.created_at).toLocaleString() : "Not available"}</p></div>
                     <div><p className="text-xs font-bold uppercase text-ink-light">Last updated</p><p className="mt-2 font-semibold text-ink">{client.updated_at ? new Date(client.updated_at).toLocaleString() : "Not available"}</p></div>
                 </div>

@@ -16,7 +16,7 @@ class ClientController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Client::query()->with('profileInsight')->latest();
+        $query = Client::query()->with(['industry', 'profileInsight'])->latest();
 
         if ($request->filled('search')) {
             $search = $request->string('search')->trim()->toString();
@@ -40,20 +40,21 @@ class ClientController extends Controller
     public function store(StoreClientRequest $request): JsonResponse
     {
         $client = Client::query()->create($request->validated());
+        $client->load(['industry', 'profileInsight']);
 
         return (new ClientResource($client))->response()->setStatusCode(201);
     }
 
     public function show(Client $client): ClientResource
     {
-        return new ClientResource($client->load('profileInsight'));
+        return new ClientResource($client->load(['industry', 'profileInsight']));
     }
 
     public function update(UpdateClientRequest $request, Client $client): ClientResource
     {
         $client->update($request->validated());
 
-        return new ClientResource($client->refresh()->load('profileInsight'));
+        return new ClientResource($client->refresh()->load(['industry', 'profileInsight']));
     }
 
     public function destroy(Client $client): Response
