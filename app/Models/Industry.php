@@ -46,7 +46,7 @@ class Industry extends Model
         });
     }
 
-    /* ---------------- Scopes ---------------- */
+    public function clients(): HasMany\n    {\n        return $this->hasMany(Client::class);\n    }\n\n    /* ---------------- Scopes ---------------- */
 
     public function scopeActive($query)
     {
