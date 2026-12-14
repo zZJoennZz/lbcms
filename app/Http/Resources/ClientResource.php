@@ -19,7 +19,7 @@ class ClientResource extends JsonResource
             'industry_id' => $this->industry_id,
             'industry' => $this->whenLoaded('industry', fn () => $this->industry ? [
                 'id' => $this->industry->id,
-                'name' => $this->industry->name,
+                'name' => $this->industry->name,\n                'is_active' => $this->industry->is_active,
             ] : null),
             'profile_notes' => $this->profile_notes,
             'pipeline_stage' => $this->pipeline_stage,
