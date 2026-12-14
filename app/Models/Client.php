@@ -31,6 +31,11 @@ class Client extends Model
         return $this->hasOne(ClientProfileInsight::class);
     }
 
+    public function pipelineStageHistories(): HasMany
+    {
+        return $this->hasMany(ClientPipelineStageHistory::class);
+    }
+
     public function serviceRecommendations(): HasMany
     {
         return $this->hasMany(ServiceRecommendation::class);
