@@ -154,3 +154,18 @@ export async function removeClientServiceAssignment(clientId, assignmentId) {
         `${clientEndpoint}/${clientId}/service-assignments/${assignmentId}`,
     );
 }
+
+export async function getClientGapAnalysis(clientId) {
+    const { data } = await axios.get(`${clientEndpoint}/${clientId}/gap-analysis`);
+
+    return data.data;
+}
+
+export async function reviewClientServiceOpportunity(clientId, recommendationId, payload) {
+    const { data } = await axios.put(
+        `${clientEndpoint}/${clientId}/service-recommendations/${recommendationId}/review`,
+        payload,
+    );
+
+    return data.data;
+}
