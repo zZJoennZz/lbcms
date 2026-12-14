@@ -94,7 +94,7 @@ class ClientServiceRecommendationController extends Controller
         ]);
 
         return response()->json([
-            'data' => $recommendation->fresh()->load('service.category', 'reviewer:id,first_name,last_name'),
+            'data' => $recommendation->fresh()->load(['service.category', 'reviewer:id,first_name,last_name']),
         ]);
     }
 
