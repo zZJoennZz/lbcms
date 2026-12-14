@@ -17,6 +17,8 @@ class ServiceRecommendation extends Model
 
     public const STATUS_DISMISSED = 'dismissed';
 
+    public const STATUS_DECLINED = 'declined';
+
     protected $fillable = [
         'client_id',
         'service_id',
@@ -25,6 +27,10 @@ class ServiceRecommendation extends Model
         'reason',
         'matched_triggers',
         'status',
+        'follow_up_at',
+        'reviewed_at',
+        'reviewed_by',
+        'review_notes',
     ];
 
     protected function casts(): array
@@ -32,6 +38,8 @@ class ServiceRecommendation extends Model
         return [
             'relevance_score' => 'decimal:2',
             'matched_triggers' => 'array',
+            'follow_up_at' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -43,6 +51,11 @@ class ServiceRecommendation extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function assignment(): HasOne
