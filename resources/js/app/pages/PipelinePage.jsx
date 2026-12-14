@@ -31,7 +31,7 @@ function PipelineSidebar() {
             <p className="lbcms-nav-label">Workspace</p>
             <nav className="lbcms-nav">
                 <Link to="/clients" className="lbcms-nav-link"><i className="fa-solid fa-users" aria-hidden="true" /> Clients</Link>
-                <Link to="/pipeline" className="lbcms-nav-link active"><i className="fa-solid fa-chart-kanban" aria-hidden="true" /> Pipeline</Link>
+                <Link to="/pipeline" className="lbcms-nav-link active"><i className="fa-solid fa-chart-line" aria-hidden="true" /> Pipeline</Link>
                 <Link to="/services" className="lbcms-nav-link"><i className="fa-solid fa-boxes-stacked" aria-hidden="true" /> Services & Products</Link>
                 <Link to="/industries" className="lbcms-nav-link"><i className="fa-solid fa-industry" aria-hidden="true" /> Industries</Link>
             </nav>
@@ -43,7 +43,6 @@ function PipelineSidebar() {
 export function PipelinePage() {
     const queryClient = useQueryClient();
     const [page, setPage] = useState(1);
-    const [draggedClientId, setDraggedClientId] = useState(null);
 
     const clientsQuery = useQuery({
         queryKey: ["pipeline-clients", page],
@@ -100,8 +99,8 @@ export function PipelinePage() {
                                             onDragOver={(event) => event.preventDefault()}
                                             onDrop={(event) => {
                                                 event.preventDefault();
-                                                if (draggedClientId) moveClient(draggedClientId, stage);
-                                                setDraggedClientId(null);
+                                                const droppedClientId = event.dataTransfer.getData("text/plain");
+                                                if (droppedClientId) moveClient(droppedClientId, stage);
                                             }}
                                         >
                                             <header className="mb-3 flex items-center justify-between gap-2">
@@ -114,11 +113,9 @@ export function PipelinePage() {
                                                         key={client.id}
                                                         draggable
                                                         onDragStart={(event) => {
-                                                            setDraggedClientId(String(client.id));
                                                             event.dataTransfer.effectAllowed = "move";
                                                             event.dataTransfer.setData("text/plain", String(client.id));
                                                         }}
-                                                        onDragEnd={() => setDraggedClientId(null)}
                                                         className="rounded-xl border border-surface-200 bg-white p-3 shadow-sm transition hover:border-lime-400"
                                                     >
                                                         <div className="mb-2 flex items-start justify-between gap-2">
