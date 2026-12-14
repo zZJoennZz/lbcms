@@ -40,6 +40,7 @@ class ClientController extends Controller
     public function store(StoreClientRequest $request): JsonResponse
     {
         $client = Client::query()->create($request->validated());
+        $client->load(['industry', 'profileInsight']);
 
         return (new ClientResource($client))->response()->setStatusCode(201);
     }
