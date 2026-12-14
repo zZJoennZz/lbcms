@@ -62,6 +62,28 @@ export async function generateClientServiceRecommendations(clientId) {
     return data.data;
 }
 
+export async function getIndustries(params = {}) {
+    const { data } = await axios.get("/api/industries", { params });
+
+    return data.data;
+}
+
+export async function createIndustry(payload) {
+    const { data } = await axios.post("/api/industries", payload);
+
+    return data.data;
+}
+
+export async function updateIndustry(industryId, payload) {
+    const { data } = await axios.put(`/api/industries/${industryId}`, payload);
+
+    return data.data;
+}
+
+export async function deleteIndustry(industryId) {
+    await axios.delete(`/api/industries/${industryId}`);
+}
+
 export async function getServices(params = {}) {
     const { data } = await axios.get("/api/services", { params });
 
