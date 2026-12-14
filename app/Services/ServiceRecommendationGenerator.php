@@ -72,7 +72,8 @@ class ServiceRecommendationGenerator
                             'Recommend up to three services that directly address explicit client needs.',
                             'Only return service IDs present in the supplied catalog. Never invent services, benefits, eligibility, savings, or business facts.',
                             'Use the keywords and trigger conditions as matching evidence, not as proof that a client meets eligibility requirements.',
-                            'Return JSON with a recommendations array. Each item must contain service_id (integer), relevance_score (number from 0 to 100), reason (specific explanation grounded in the client context), and matched_triggers (array of exact catalog trigger conditions supported by the context).',
+                            'Return JSON with a recommendations array. Each item must contain service_id (integer), relevance_score (number from 0 to 100), reason (specific explanation grounded in the client context), matched_triggers (array of exact catalog trigger conditions supported by the context), follow_up_days (integer from 1 to 180 or null), and follow_up_reason (short explanation or null).',
+                            'Suggest a follow-up interval only when the client context supports one. Do not invent deadlines, external events, or urgency. Use null for both follow-up fields when there is not enough context.'
                             'Do not return a recommendation without a clear supported reason. Return an empty array when nothing is relevant.',
                         ]),
                     ],
@@ -101,6 +102,8 @@ class ServiceRecommendationGenerator
             'recommendations.*.reason' => ['required', 'string', 'max:2000'],
             'recommendations.*.matched_triggers' => ['required', 'array', 'max:20'],
             'recommendations.*.matched_triggers.*' => ['required', 'string', 'max:500'],
+            'recommendations.*.follow_up_days' => ['nullable', 'integer', 'between:1,180'],
+            'recommendations.*.follow_up_reason' => ['nullable', 'string', 'max:500'],
         ])->validate();
 
         $catalogById = $services->keyBy('id');
