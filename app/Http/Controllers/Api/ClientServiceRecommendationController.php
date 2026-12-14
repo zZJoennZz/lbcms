@@ -9,7 +9,6 @@ use App\Models\ClientServiceAssignment;
 use App\Models\ServiceRecommendation;
 use App\Services\ServiceRecommendationGenerator;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class ClientServiceRecommendationController extends Controller
@@ -84,8 +83,12 @@ class ClientServiceRecommendationController extends Controller
             return response()->json(['message' => 'This service is already assigned to the client.'], 409);
         }
 
+        $validated = $request->validated();
+
         $recommendation->update([
-            ...$request->validated(),
+            ...$validated,
+            'follow_up_at' => $validated['follow_up_at'] ?? null,
+            'review_notes' => $validated['review_notes'] ?? null,
             'reviewed_at' => now(),
             'reviewed_by' => $request->user()->id,
         ]);
