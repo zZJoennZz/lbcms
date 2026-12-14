@@ -2,9 +2,14 @@
 
 use App\Models\Client;
 use App\Models\ClientProfileInsight;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
 
 function approvedProfileInsightPayload(string $notes): array
 {
