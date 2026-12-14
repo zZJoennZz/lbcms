@@ -5,9 +5,14 @@ use App\Models\ClientServiceAssignment;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\ServiceRecommendation;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
 
 function servicePayload(ServiceCategory $category, array $overrides = []): array
 {
