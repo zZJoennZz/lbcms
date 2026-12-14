@@ -27,6 +27,8 @@ class ServiceRecommendation extends Model
         'reason',
         'matched_triggers',
         'status',
+        'follow_up_days',
+        'follow_up_reason',
         'follow_up_at',
         'reviewed_at',
         'reviewed_by',
