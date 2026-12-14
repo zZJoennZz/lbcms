@@ -293,7 +293,7 @@ export function ClientFormPage() {
 
     const industriesQuery = useQuery({
         queryKey: ["industries", "active"],
-        queryFn: () => getIndustries({ active_only: true }),
+        queryFn: () => getIndustries({ active_only: false }),
     });
 
     const industries = industriesQuery.data ?? [];
@@ -412,7 +412,7 @@ export function ClientFormPage() {
                     <TextField label="Company" maxLength={255} value={values.company_name} onChange={updateField("company_name")} placeholder="Company name" />
                     <SelectField label="Industry" value={values.industry_id} onChange={updateField("industry_id")} disabled={industriesQuery.isPending}>
                         <option value="">Not specified</option>
-                        {industries.map((industry) => <option key={industry.id} value={industry.id}>{industry.name}</option>)}
+                        {industries.map((industry) => <option key={industry.id} value={industry.id} disabled={!industry.is_active && Number(values.industry_id) !== industry.id}>{industry.name}{industry.is_active ? "" : " (Inactive)"}</option>)}
                     </SelectField>
                     <SelectField label="Pipeline stage" value={values.pipeline_stage} onChange={updateField("pipeline_stage")}>
                         {PIPELINE_STAGES.map((item) => <option key={item} value={item}>{item}</option>)}
