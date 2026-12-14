@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class ClientController extends Controller
 {
@@ -39,7 +40,18 @@ class ClientController extends Controller
 
     public function store(StoreClientRequest $request): JsonResponse
     {
-        $client = Client::query()->create($request->validated());
+        $client = DB::transaction(function () use ($request): Client {
+            $client = Client::query()->create($request->validated());
+
+            $client->pipelineStageHistories()->create([
+                'changed_by' => $request->user()->id,
+                'from_stage' => null,
+                'to_stage' => $client->pipeline_stage,
+            ]);
+
+            return $client;
+        });
+
         $client->load(['industry', 'profileInsight']);
 
         return (new ClientResource($client))->response()->setStatusCode(201);
@@ -52,7 +64,18 @@ class ClientController extends Controller
 
     public function update(UpdateClientRequest $request, Client $client): ClientResource
     {
-        $client->update($request->validated());
+        DB::transaction(function () use ($request, $client): void {
+            $previousStage = $client->pipeline_stage;
+            $client->update($request->validated());
+
+            if ($previousStage !== $client->pipeline_stage) {
+                $client->pipelineStageHistories()->create([
+                    'changed_by' => $request->user()->id,
+                    'from_stage' => $previousStage,
+                    'to_stage' => $client->pipeline_stage,
+                ]);
+            }
+        });
 
         return new ClientResource($client->refresh()->load(['industry', 'profileInsight']));
     }

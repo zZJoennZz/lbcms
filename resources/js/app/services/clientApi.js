@@ -24,6 +24,18 @@ export async function getClients(params = {}) {
     return data;
 }
 
+export async function getPipelineClients(params = {}) {
+    const { data } = await axios.get("/api/pipeline", { params });
+
+    return data;
+}
+
+export async function getClientPipelineHistory(clientId) {
+    const { data } = await axios.get(`${clientEndpoint}/${clientId}/pipeline-history`);
+
+    return data.data;
+}
+
 export async function getClient(clientId) {
     const { data } = await axios.get(`${clientEndpoint}/${clientId}`);
 

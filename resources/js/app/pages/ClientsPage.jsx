@@ -8,6 +8,7 @@ import {
     createClient,
     deleteClient,
     getClient,
+    getClientPipelineHistory,
     getClients,
     getClientServiceRecommendations,
     getClientServiceAssignments,
@@ -118,6 +119,9 @@ function AppSidebar() {
             <nav className="lbcms-nav">
                 <NavLink to="/clients" end className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
                     <i className="fa-solid fa-users" aria-hidden="true" /> Clients
+                </NavLink>
+                <NavLink to="/pipeline" className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
+                    <i className="fa-solid fa-chart-line" aria-hidden="true" /> Pipeline
                 </NavLink>
                 <NavLink to="/services" className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
                     <i className="fa-solid fa-boxes-stacked" aria-hidden="true" /> Services & Products
@@ -536,6 +540,12 @@ export function ClientDetailPage() {
         },
     });
 
+    const pipelineHistoryQuery = useQuery({
+        queryKey: ["client-pipeline-history", String(clientId)],
+        queryFn: () => getClientPipelineHistory(clientId),
+        enabled: Boolean(clientId),
+    });
+
     const recommendationsQuery = useQuery({
         queryKey: ["client-service-recommendations", clientId],
         queryFn: () => getClientServiceRecommendations(clientId),
@@ -611,6 +621,36 @@ export function ClientDetailPage() {
                     <div><p className="text-xs font-bold uppercase text-ink-light">Industry</p><p className="mt-2 font-bold text-ink">{client.industry?.name || "Not assigned"}</p></div>
                     <div><p className="text-xs font-bold uppercase text-ink-light">Created</p><p className="mt-2 font-semibold text-ink">{client.created_at ? new Date(client.created_at).toLocaleString() : "Not available"}</p></div>
                     <div><p className="text-xs font-bold uppercase text-ink-light">Last updated</p><p className="mt-2 font-semibold text-ink">{client.updated_at ? new Date(client.updated_at).toLocaleString() : "Not available"}</p></div>
+                </div>
+                <div className="border-t border-surface-200 pt-5">
+                    <div className="flex items-center justify-between gap-3">
+                        <div>
+                            <p className="text-xs font-bold uppercase text-ink-light">Pipeline activity</p>
+                            <p className="mt-1 text-xs text-ink-soft">History of changes to this client's pipeline stage.</p>
+                        </div>
+                        <Link to="/pipeline" className="text-xs font-bold text-lime-700 hover:underline">Open pipeline</Link>
+                    </div>
+                    {pipelineHistoryQuery.isPending ? (
+                        <p className="mt-3 text-sm text-ink-soft">Loading activity...</p>
+                    ) : pipelineHistoryQuery.isError ? (
+                        <p className="mt-3 text-sm text-rose-600">{getErrorMessage(pipelineHistoryQuery.error)}</p>
+                    ) : pipelineHistoryQuery.data?.length ? (
+                        <ol className="mt-4 space-y-3">
+                            {pipelineHistoryQuery.data.map((entry) => (
+                                <li key={entry.id} className="flex flex-wrap items-start justify-between gap-2 border-l-2 border-lime-400 pl-3">
+                                    <div>
+                                        <p className="text-sm font-semibold text-ink">
+                                            {entry.from_stage ? `${entry.from_stage} → ${entry.to_stage}` : `Entered pipeline at ${entry.to_stage}`}
+                                        </p>
+                                        <p className="mt-1 text-xs text-ink-light">By {entry.changed_by}</p>
+                                    </div>
+                                    <time className="text-xs text-ink-light">{entry.created_at ? new Date(entry.created_at).toLocaleString() : ""}</time>
+                                </li>
+                            ))}
+                        </ol>
+                    ) : (
+                        <p className="mt-3 text-sm text-ink-soft">No pipeline activity recorded yet.</p>
+                    )}
                 </div>
                 <div className="border-t border-surface-200 pt-5">
                     <p className="text-xs font-bold uppercase text-ink-light">AI-generated profile</p>
