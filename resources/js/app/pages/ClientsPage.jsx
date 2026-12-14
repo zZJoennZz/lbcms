@@ -729,6 +729,12 @@ export function ClientDetailPage() {
                                                     </span>
                                                 </div>
                                                 <p className="mt-3 text-sm leading-relaxed text-ink-soft">{opportunity.reason}</p>
+                                                {opportunity.follow_up_days && (
+                                                    <div className="mt-3 rounded-lg bg-surface-100 p-3">
+                                                        <p className="text-xs font-bold text-ink">AI follow-up suggestion: in {opportunity.follow_up_days} days</p>
+                                                        {opportunity.follow_up_reason && <p className="mt-1 text-xs text-ink-soft">{opportunity.follow_up_reason}</p>}
+                                                    </div>
+                                                )}
                                                 {opportunity.follow_up_at && (
                                                     <p className="mt-2 text-xs font-semibold text-ink-light">Follow up: {new Date(opportunity.follow_up_at).toLocaleDateString()}</p>
                                                 )}
