@@ -121,7 +121,7 @@ function AppSidebar() {
                     <i className="fa-solid fa-users" aria-hidden="true" /> Clients
                 </NavLink>
                 <NavLink to="/pipeline" className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
-                    <i className="fa-solid fa-chart-kanban" aria-hidden="true" /> Pipeline
+                    <i className="fa-solid fa-chart-line" aria-hidden="true" /> Pipeline
                 </NavLink>
                 <NavLink to="/services" className={({ isActive }) => `lbcms-nav-link ${isActive ? "active" : ""}`}>
                     <i className="fa-solid fa-boxes-stacked" aria-hidden="true" /> Services & Products
