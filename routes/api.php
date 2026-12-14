@@ -35,6 +35,8 @@ Route::middleware('web')->group(function (): void {
         Route::put('services/{service}', [ServiceCatalogController::class, 'update']);
         Route::delete('services/{service}', [ServiceCatalogController::class, 'destroy']);
         Route::get('clients/{client}/service-recommendations', [ClientServiceRecommendationController::class, 'index']);
+        Route::get('clients/{client}/gap-analysis', [ClientServiceRecommendationController::class, 'gapAnalysis']);
+        Route::put('clients/{client}/service-recommendations/{recommendation}/review', [ClientServiceRecommendationController::class, 'review']);
         Route::post('clients/{client}/service-recommendations/generate', [ClientServiceRecommendationController::class, 'generate']);
         Route::get('clients/{client}/service-assignments', [ClientServiceAssignmentController::class, 'index']);
         Route::post('clients/{client}/service-assignments', [ClientServiceAssignmentController::class, 'store']);
