@@ -8,6 +8,7 @@ import PreLoader from "./components/PreLoader";
 import { ClientDetailPage, ClientFormPage, ClientsPage } from "./pages/ClientsPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { IndustriesPage } from "./pages/IndustriesPage";
+import { PipelinePage } from "./pages/PipelinePage";
 import { LoginPage } from "./pages/LoginPage";
 import { UsersPage } from "./pages/UsersPage";
 import { AccountPage } from "./pages/AccountPage";
@@ -51,6 +52,7 @@ export default function App() {
                     <Route element={<ProtectedRoute />}>
                         <Route path="/" element={<Navigate to="/clients" replace />} />
                         <Route path="/clients" element={<ClientsPage />} />
+                        <Route path="/pipeline" element={<PipelinePage />} />
                         <Route path="/services" element={<ServicesPage />} />
                         <Route path="/industries" element={<IndustriesPage />} />
                         <Route path="/clients/new" element={<ClientFormPage />} />
