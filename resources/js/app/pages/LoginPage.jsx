@@ -1,17 +1,19 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
+import { AuthContext } from "../contexts/AuthContext";
 import { login } from "../services/authApi";
 
 export function LoginPage() {
     const navigate = useNavigate();
     const location = useLocation();
+    const { setUser } = useContext(AuthContext);
     const [form, setForm] = useState({ email: "", password: "", remember: false });
     const [error, setError] = useState("");
 
     const mutation = useMutation({
         mutationFn: login,
-        onSuccess: () => navigate(location.state?.from?.pathname || "/clients", { replace: true }),
+        onSuccess: (user) => { setUser(user); navigate(location.state?.from?.pathname || "/clients", { replace: true }); },
         onError: (requestError) => setError(requestError.response?.data?.message || "Unable to sign in. Check your credentials."),
     });
 
