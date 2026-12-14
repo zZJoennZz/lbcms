@@ -52,7 +52,7 @@ it('creates, updates, lists, and deletes industries', function () {
 });
 
 it('prevents deleting an industry assigned to a client', function () {
-    $industry = Industry::factory()->create();
+    $industry = Industry::query()->create(['name' => 'Healthcare', 'slug' => 'healthcare']);
     Client::factory()->create(['industry_id' => $industry->id]);
 
     $this->deleteJson("/api/industries/{$industry->id}")
@@ -62,7 +62,7 @@ it('prevents deleting an industry assigned to a client', function () {
 });
 
 it('validates industry names and unique codes', function () {
-    Industry::factory()->create([
+    Industry::query()->create([
         'name' => 'Technology',
         'code' => 'TECH',
     ]);
