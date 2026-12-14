@@ -11,6 +11,7 @@ import {
     getClients,
     getClientServiceRecommendations,
     getClientServiceAssignments,
+    getIndustries,
     getServices,
     generateClientServiceRecommendations,
     removeClientServiceAssignment,
@@ -286,6 +287,13 @@ export function ClientFormPage() {
     const isEditing = Boolean(clientId);
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+
+    const industriesQuery = useQuery({
+        queryKey: ["industries", "active"],
+        queryFn: () => getIndustries({ active_only: true }),
+    });
+
+    const industries = industriesQuery.data ?? [];
 
     const clientQuery = useQuery({
         queryKey: ["client", clientId],
