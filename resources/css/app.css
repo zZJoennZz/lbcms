@@ -674,3 +674,25 @@
         font-size: 12px;
     }
 }
+
+
+@media (max-width: 600px) {
+    .workspace-navigation {
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        width: auto;
+        max-width: calc(100% - 20px);
+        padding: 10px 14px;
+        border-radius: 18px;
+    }
+
+    .workspace-navigation a,
+    .workspace-navigation button {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+}
