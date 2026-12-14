@@ -608,7 +608,7 @@ export function ClientDetailPage() {
             <section className="lbcms-card max-w-3xl space-y-5">
                 <div className="grid gap-5 sm:grid-cols-2">
                     <div><p className="text-xs font-bold uppercase text-ink-light">Pipeline stage</p><p className="mt-2 font-bold text-ink">{client.pipeline_stage}</p></div>
-                    <div><p className="text-xs font-bold uppercase text-ink-light">Industry ID</p><p className="mt-2 font-bold text-ink">{client.industry_id ?? "Not assigned"}</p></div>
+                    <div><p className="text-xs font-bold uppercase text-ink-light">Industry</p><p className="mt-2 font-bold text-ink">{client.industry?.name || "Not assigned"}</p></div>
                     <div><p className="text-xs font-bold uppercase text-ink-light">Created</p><p className="mt-2 font-semibold text-ink">{client.created_at ? new Date(client.created_at).toLocaleString() : "Not available"}</p></div>
                     <div><p className="text-xs font-bold uppercase text-ink-light">Last updated</p><p className="mt-2 font-semibold text-ink">{client.updated_at ? new Date(client.updated_at).toLocaleString() : "Not available"}</p></div>
                 </div>
