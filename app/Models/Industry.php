@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -46,7 +47,12 @@ class Industry extends Model
         });
     }
 
-    public function clients(): HasMany\n    {\n        return $this->hasMany(Client::class);\n    }\n\n    /* ---------------- Scopes ---------------- */
+    public function clients(): HasMany
+    {
+        return $this->hasMany(Client::class);
+    }
+
+    /* ---------------- Scopes ---------------- */
 
     public function scopeActive($query)
     {
