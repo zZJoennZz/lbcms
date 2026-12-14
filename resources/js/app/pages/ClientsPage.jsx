@@ -11,10 +11,12 @@ import {
     getClients,
     getClientServiceRecommendations,
     getClientServiceAssignments,
+    getClientGapAnalysis,
     getIndustries,
     getServices,
     generateClientServiceRecommendations,
     removeClientServiceAssignment,
+    reviewClientServiceOpportunity,
     saveClientProfileInsight,
     updateClient,
 } from "../services/clientApi";
@@ -553,10 +555,17 @@ export function ClientDetailPage() {
     });
 
     const [selectedServiceId, setSelectedServiceId] = useState("");
+    const [followUpDates, setFollowUpDates] = useState({});
 
     const assignmentsQuery = useQuery({
         queryKey: ["client-service-assignments", clientId],
         queryFn: () => getClientServiceAssignments(clientId),
+        enabled: Boolean(clientId),
+    });
+
+    const gapAnalysisQuery = useQuery({
+        queryKey: ["client-gap-analysis", clientId],
+        queryFn: () => getClientGapAnalysis(clientId),
         enabled: Boolean(clientId),
     });
 
@@ -568,6 +577,7 @@ export function ClientDetailPage() {
     const refreshClientServices = () => {
         queryClient.invalidateQueries({ queryKey: ["client-service-assignments", clientId] });
         queryClient.invalidateQueries({ queryKey: ["client-service-recommendations", clientId] });
+        queryClient.invalidateQueries({ queryKey: ["client-gap-analysis", clientId] });
     };
 
     const assignMutation = useMutation({
@@ -585,6 +595,15 @@ export function ClientDetailPage() {
 
     const removeAssignmentMutation = useMutation({
         mutationFn: (assignmentId) => removeClientServiceAssignment(clientId, assignmentId),
+        onSuccess: refreshClientServices,
+    });
+
+    const reviewOpportunityMutation = useMutation({
+        mutationFn: ({ recommendationId, status }) => reviewClientServiceOpportunity(
+            clientId,
+            recommendationId,
+            { status, follow_up_at: followUpDates[recommendationId] || null },
+        ),
         onSuccess: refreshClientServices,
     });
 
@@ -653,6 +672,100 @@ export function ClientDetailPage() {
                         <p className="mt-2 text-sm text-ink-soft">No AI-generated profile has been approved yet.</p>
                     )}
                 </div>
+                <section className="lbcms-card max-w-3xl space-y-4">
+                    <div>
+                        <h2 className="text-sm font-bold text-ink">Service availment & gap analysis</h2>
+                        <p className="mt-1 text-xs text-ink-soft">Compare assigned services with AI-identified opportunities that have not been availed.</p>
+                    </div>
+                    {gapAnalysisQuery.isPending ? (
+                        <p className="text-sm text-ink-soft">Loading gap analysis...</p>
+                    ) : gapAnalysisQuery.isError ? (
+                        <ErrorMessage>{getErrorMessage(gapAnalysisQuery.error)}</ErrorMessage>
+                    ) : (
+                        <>
+                            <div className="grid gap-3 sm:grid-cols-3">
+                                <div className="rounded-xl bg-surface-100 p-4">
+                                    <p className="text-xs font-semibold text-ink-light">Availed</p>
+                                    <p className="mt-1 text-2xl font-bold text-ink">{gapAnalysisQuery.data.summary.assigned}</p>
+                                </div>
+                                <div className="rounded-xl bg-lime-50 p-4">
+                                    <p className="text-xs font-semibold text-lime-800">Open opportunities</p>
+                                    <p className="mt-1 text-2xl font-bold text-lime-800">{gapAnalysisQuery.data.summary.open}</p>
+                                </div>
+                                <div className="rounded-xl bg-rose-50 p-4">
+                                    <p className="text-xs font-semibold text-rose-700">Declined</p>
+                                    <p className="mt-1 text-2xl font-bold text-rose-700">{gapAnalysisQuery.data.summary.declined}</p>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 className="text-xs font-bold uppercase text-ink-light">Services actually availed</h3>
+                                {gapAnalysisQuery.data.actual.length ? (
+                                    <ul className="mt-2 divide-y divide-surface-200">
+                                        {gapAnalysisQuery.data.actual.map((assignment) => (
+                                            <li key={assignment.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                                                <div>
+                                                    <p className="font-semibold text-ink">{assignment.service?.name || "Service"}</p>
+                                                    <p className="text-xs text-ink-light">{assignment.service?.category?.name || "Uncategorized"} · {assignment.source === "ai" ? "AI assigned" : "Manually assigned"}</p>
+                                                </div>
+                                                <span className="rounded-full bg-lime-100 px-3 py-1 text-xs font-bold text-lime-800">Availed</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : <p className="mt-2 text-sm text-ink-soft">No services or products have been availed yet.</p>}
+                            </div>
+                            <div className="border-t border-surface-200 pt-4">
+                                <h3 className="text-xs font-bold uppercase text-ink-light">Unavailed opportunities</h3>
+                                {gapAnalysisQuery.data.opportunities.length ? (
+                                    <div className="mt-2 space-y-3">
+                                        {gapAnalysisQuery.data.opportunities.map((opportunity) => (
+                                            <article key={opportunity.id} className="rounded-xl border border-surface-200 p-4">
+                                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                                    <div>
+                                                        <h4 className="font-bold text-ink">{opportunity.service?.name || "Service"}</h4>
+                                                        <p className="mt-1 text-xs text-ink-light">{opportunity.service?.category?.name || "Uncategorized"} · {Number(opportunity.relevance_score).toFixed(1)}% match</p>
+                                                    </div>
+                                                    <span className={`rounded-full px-3 py-1 text-xs font-bold ${opportunity.status === "declined" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}`}>
+                                                        {opportunity.status === "declined" ? "Declined" : "Needs review"}
+                                                    </span>
+                                                </div>
+                                                <p className="mt-3 text-sm leading-relaxed text-ink-soft">{opportunity.reason}</p>
+                                                {opportunity.follow_up_at && (
+                                                    <p className="mt-2 text-xs font-semibold text-ink-light">Follow up: {new Date(opportunity.follow_up_at).toLocaleDateString()}</p>
+                                                )}
+                                                <div className="mt-3 flex flex-wrap items-end gap-2">
+                                                    {opportunity.status === "suggested" && (
+                                                        <label className="min-w-[180px] flex-1 space-y-1">
+                                                            <span className="text-xs font-semibold text-ink-soft">Optional follow-up date</span>
+                                                            <input
+                                                                type="date"
+                                                                min={new Date().toISOString().slice(0, 10)}
+                                                                value={followUpDates[opportunity.id] || ""}
+                                                                onChange={(event) => setFollowUpDates((current) => ({ ...current, [opportunity.id]: event.target.value }))}
+                                                                className="w-full rounded-lg border border-surface-300 px-3 py-2 text-sm"
+                                                            />
+                                                        </label>
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        disabled={reviewOpportunityMutation.isPending}
+                                                        onClick={() => reviewOpportunityMutation.mutate({
+                                                            recommendationId: opportunity.id,
+                                                            status: opportunity.status === "declined" ? "suggested" : "declined",
+                                                        })}
+                                                        className="rounded-full border border-surface-300 px-4 py-2 text-xs font-bold text-ink-soft hover:bg-surface-100 disabled:opacity-50"
+                                                    >
+                                                        {opportunity.status === "declined" ? "Reopen opportunity" : "Mark declined"}
+                                                    </button>
+                                                </div>
+                                            </article>
+                                        ))}
+                                    </div>
+                                ) : <p className="mt-2 text-sm text-ink-soft">No unavailed opportunities. Generate AI recommendations to identify potential gaps.</p>}
+                            </div>
+                            {reviewOpportunityMutation.isError && <ErrorMessage>{getErrorMessage(reviewOpportunityMutation.error)}</ErrorMessage>}
+                        </>
+                    )}
+                </section>
                 <section className="lbcms-card max-w-3xl space-y-4">
                     <div>
                         <h2 className="text-sm font-bold text-ink">Assigned services & products</h2>
