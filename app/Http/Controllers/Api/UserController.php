@@ -36,6 +36,11 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user): JsonResponse
     {
         $data = $request->safe()->except(['password', 'password_confirmation']);
+
+        if ($user->is_admin && array_key_exists('is_admin', $data) && ! $data['is_admin'] && User::query()->where('is_admin', true)->count() === 1) {
+            return response()->json(['message' => 'The last administrator account cannot be demoted.'], 422);
+        }
+
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->validated('password'));
         }
