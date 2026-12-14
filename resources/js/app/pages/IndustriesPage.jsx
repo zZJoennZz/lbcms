@@ -113,7 +113,8 @@ export function IndustriesPage() {
                 <p className="lbcms-nav-label">Workspace</p>
                 <nav className="lbcms-nav">
                     <Link to="/clients" className="lbcms-nav-link"><i className="fa-solid fa-users" aria-hidden="true" /> Clients</Link>
-                    <Link to="/services" className="lbcms-nav-link"><i className="fa-solid fa-boxes-stacked" aria-hidden="true" /> Services & Products</Link>
+                    <Link to="/pipeline" className="lbcms-nav-link"><i className="fa-solid fa-chart-kanban" aria-hidden="true" /> Pipeline</Link>
+                <Link to="/services" className="lbcms-nav-link"><i className="fa-solid fa-boxes-stacked" aria-hidden="true" /> Services & Products</Link>
                     <Link to="/industries" className="lbcms-nav-link active"><i className="fa-solid fa-industry" aria-hidden="true" /> Industries</Link>
                 </nav>
                 <div className="lbcms-sidebar-footer"><div className="lbcms-avatar">AD</div><div><p className="text-xs font-bold text-ink">Advisor</p><p className="text-[11px] text-ink-light">Workspace</p></div></div>
