@@ -66,3 +66,11 @@ test('administrators can edit another users account and role', function () {
         'is_admin' => true,
     ])->assertOk()->assertJsonPath('data.is_admin', true);
 });
+
+test('the final administrator cannot remove their own administrator access', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->actingAs($admin)->putJson('/api/users/'.$admin->id, [
+        'is_admin' => false,
+    ])->assertUnprocessable()->assertJsonPath('message', 'The last administrator account cannot be demoted.');
+});
