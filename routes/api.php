@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClientController;
+use App\Http\Controllers\Api\IndustryController;
 use App\Http\Controllers\Api\ClientProfileAnalysisController;
 use App\Http\Controllers\Api\ClientProfileInsightController;
 use App\Http\Controllers\Api\ClientServiceRecommendationController;
@@ -23,7 +24,12 @@ Route::middleware('web')->group(function (): void {
 
         Route::post('clients/analyze-profile', ClientProfileAnalysisController::class);
         Route::put('clients/{client}/profile-insight', [ClientProfileInsightController::class, 'update']);
-        Route::get('industries', [IndustryController::class, 'index']);\n        Route::post('industries', [IndustryController::class, 'store']);\n        Route::put('industries/{industry}', [IndustryController::class, 'update']);\n        Route::delete('industries/{industry}', [IndustryController::class, 'destroy']);\n\n        Route::get('services', [ServiceCatalogController::class, 'index']);
+        Route::get('industries', [IndustryController::class, 'index']);
+        Route::post('industries', [IndustryController::class, 'store']);
+        Route::put('industries/{industry}', [IndustryController::class, 'update']);
+        Route::delete('industries/{industry}', [IndustryController::class, 'destroy']);
+
+        Route::get('services', [ServiceCatalogController::class, 'index']);
         Route::get('service-categories', [ServiceCatalogController::class, 'categories']);
         Route::post('services', [ServiceCatalogController::class, 'store']);
         Route::put('services/{service}', [ServiceCatalogController::class, 'update']);
