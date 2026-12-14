@@ -1,9 +1,9 @@
 <?php
 
-use App\\Models\\Client;
-use App\\Models\\ClientPipelineStageHistory;
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use App\Models\Client;
+use App\Models\ClientPipelineStageHistory;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
