@@ -399,7 +399,10 @@ export function ClientFormPage() {
                 <div className="grid gap-5 sm:grid-cols-2">
                     <TextField label="Client name *" required maxLength={255} value={values.client_name} onChange={updateField("client_name")} placeholder="Full name" />
                     <TextField label="Company" maxLength={255} value={values.company_name} onChange={updateField("company_name")} placeholder="Company name" />
-                    <TextField label="Industry ID" type="number" min="1" value={values.industry_id} onChange={updateField("industry_id")} placeholder="Optional industry ID" />
+                    <SelectField label="Industry" value={values.industry_id} onChange={updateField("industry_id")} disabled={industriesQuery.isPending}>
+                        <option value="">Not specified</option>
+                        {industries.map((industry) => <option key={industry.id} value={industry.id}>{industry.name}</option>)}
+                    </SelectField>
                     <SelectField label="Pipeline stage" value={values.pipeline_stage} onChange={updateField("pipeline_stage")}>
                         {PIPELINE_STAGES.map((item) => <option key={item} value={item}>{item}</option>)}
                     </SelectField>
