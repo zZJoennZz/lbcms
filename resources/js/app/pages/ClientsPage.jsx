@@ -551,6 +551,7 @@ export function ClientDetailPage() {
                 ["client-service-recommendations", clientId],
                 recommendations,
             );
+            queryClient.invalidateQueries({ queryKey: ["client-gap-analysis", clientId] });
         },
     });
 
@@ -602,7 +603,7 @@ export function ClientDetailPage() {
         mutationFn: ({ recommendationId, status }) => reviewClientServiceOpportunity(
             clientId,
             recommendationId,
-            { status, follow_up_at: followUpDates[recommendationId] || null },
+            { status, follow_up_at: status === "declined" ? (followUpDates[recommendationId] || null) : null },
         ),
         onSuccess: refreshClientServices,
     });
