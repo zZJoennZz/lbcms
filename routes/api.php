@@ -22,7 +22,7 @@ Route::middleware('web')->group(function (): void {
         Route::post('users', [UserController::class, 'store']);
         Route::put('users/{user}', [UserController::class, 'update']);
 
-        Route::post('clients/analyze-profile', ClientProfileAnalysisController::class);
+        Route::get('pipeline', [PipelineController::class, 'index']);\n        Route::get('clients/{client}/pipeline-history', [PipelineController::class, 'history']);\n        Route::post('clients/analyze-profile', ClientProfileAnalysisController::class);
         Route::put('clients/{client}/profile-insight', [ClientProfileInsightController::class, 'update']);
         Route::get('industries', [IndustryController::class, 'index']);
         Route::post('industries', [IndustryController::class, 'store']);
