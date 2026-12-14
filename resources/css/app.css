@@ -411,3 +411,266 @@
         @apply text-[12.5px] text-ink-soft leading-relaxed;
     }
 }
+
+/* ================= RESPONSIVE WORKSPACE ================= */
+@layer base {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    html,
+    body,
+    #app {
+        min-height: 100%;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    html,
+    body {
+        overflow-x: clip;
+    }
+
+    body {
+        min-width: 320px;
+        font-size: 15px;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+        font: inherit;
+    }
+
+    img,
+    svg,
+    video {
+        max-width: 100%;
+    }
+}
+
+@layer components {
+    .lbcms-main {
+        width: calc(100% - var(--spacing-sidebar));
+        min-width: 0;
+        max-width: 1800px;
+    }
+
+    .lbcms-card,
+    .lbcms-kpi {
+        min-width: 0;
+    }
+
+    .lbcms-table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .lbcms-search input {
+        max-width: 100%;
+    }
+}
+
+@media (min-width: 1600px) {
+    .lbcms-main {
+        padding: 34px 44px 52px;
+    }
+
+    .lbcms-page-title {
+        font-size: 28px;
+    }
+
+    .lbcms-page-sub {
+        font-size: 15px;
+    }
+
+    .lbcms-card {
+        padding: 26px;
+    }
+
+    .lbcms-kpi {
+        padding: 24px;
+    }
+
+    .lbcms-kpi-value {
+        font-size: 32px;
+    }
+}
+
+@media (max-width: 900px) {
+    .lbcms-sidebar {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        min-height: auto;
+        padding: 14px 18px;
+        border-right: 0;
+        border-bottom: 1px solid var(--color-surface-300);
+    }
+
+    .lbcms-brand {
+        padding: 0 2px 12px;
+        margin: 0 0 10px;
+    }
+
+    .lbcms-nav-label,
+    .lbcms-sidebar-footer {
+        display: none;
+    }
+
+    .lbcms-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .lbcms-nav-link {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .lbcms-nav-link.active {
+        box-shadow: inset 0 -3px 0 #84cc16;
+    }
+
+    .lbcms-main {
+        width: 100%;
+        margin-left: 0;
+        padding: 26px 24px 104px;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        font-size: 14px;
+    }
+
+    .lbcms-sidebar {
+        padding: 12px 14px;
+    }
+
+    .lbcms-brand {
+        gap: 10px;
+    }
+
+    .lbcms-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lbcms-nav-link {
+        min-width: 0;
+        justify-content: flex-start;
+        padding: 10px 11px;
+        font-size: 13px;
+    }
+
+    .lbcms-main {
+        padding: 20px 14px 112px;
+    }
+
+    .lbcms-topbar {
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .lbcms-topbar > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .lbcms-page-title {
+        font-size: 23px;
+        line-height: 1.2;
+    }
+
+    .lbcms-page-sub {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .lbcms-topbar a,
+    .lbcms-topbar button {
+        align-self: flex-start;
+        white-space: normal;
+    }
+
+    .lbcms-card {
+        padding: 15px;
+        border-radius: 16px;
+    }
+
+    .lbcms-card-head {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .lbcms-card-title {
+        font-size: 15px;
+    }
+
+    .lbcms-kpi {
+        padding: 16px;
+    }
+
+    .lbcms-kpi-value {
+        font-size: 25px;
+    }
+
+    .lbcms-search {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .lbcms-search input {
+        width: 100%;
+    }
+
+    .lbcms-pill-select,
+    .lbcms-chip {
+        max-width: 100%;
+        white-space: normal;
+    }
+
+    .lbcms-table {
+        min-width: 680px;
+    }
+
+    .lbcms-insight {
+        gap: 10px;
+        padding: 13px;
+    }
+
+    .lbcms-insight-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .lbcms-insight p {
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 380px) {
+    .lbcms-main {
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+
+    .lbcms-card {
+        padding: 12px;
+    }
+
+    .lbcms-nav-link {
+        font-size: 12px;
+    }
+}
