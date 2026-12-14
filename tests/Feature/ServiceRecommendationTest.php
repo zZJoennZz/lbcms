@@ -4,6 +4,7 @@ use App\Models\Client;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\ServiceRecommendation;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 
@@ -15,6 +16,8 @@ beforeEach(function () {
         'services.openrouter.base_url' => 'https://openrouter.ai/api/v1',
         'services.openrouter.model' => 'openai/gpt-4o-mini',
     ]);
+
+    $this->actingAs(User::factory()->create());
 });
 
 it('lists active services in the service catalog', function () {
