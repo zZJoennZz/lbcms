@@ -13,7 +13,7 @@ import { AccountPage } from "./pages/AccountPage";
 import { getCurrentUser, logout } from "./services/authApi";
 
 function WorkspaceNavigation({ user, onLogout }) {
-    return <div className="fixed right-5 top-4 z-[60] flex items-center gap-3 rounded-full border border-surface-300 bg-white px-4 py-2 shadow-card">
+    return <div className="fixed bottom-4 right-5 z-[60] flex items-center gap-3 rounded-full border border-surface-300 bg-white px-4 py-2 shadow-card">
         <Link to="/account" className="text-xs font-semibold text-ink-soft">{user.first_name} {user.last_name}</Link>
         {user.is_admin && <Link to="/users" className="text-xs font-bold text-lime-700">Users</Link>}
         <button onClick={onLogout} className="text-xs font-bold text-rose-600">Sign out</button>
